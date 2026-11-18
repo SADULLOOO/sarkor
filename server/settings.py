@@ -109,6 +109,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -131,9 +132,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
-    # Group endpoints by the first part after /api/v1/: auth, me, tasks...
     "SCHEMA_PATH_PREFIX": r"/api/v1",
-    # The docs page itself is public, an old token in the browser must not break it.
     "SERVE_AUTHENTICATION": [],
 }
 
