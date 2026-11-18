@@ -9,6 +9,7 @@ urlpatterns = [
     path("auth/refresh", TokenRefreshView.as_view(), name="token-refresh"),
     path("auth/logout", views.LogoutView.as_view(), name="logout"),
     path("me", views.MeView.as_view(), name="me"),
+    path("me/verification", views.MyVerificationView.as_view(), name="my-verification"),
     path("me/executor-profile", views.MyExecutorProfileView.as_view(), name="my-executor-profile"),
     path("me/executor-profile/portfolio", views.PortfolioPhotoListView.as_view(), name="portfolio-list"),
     path(

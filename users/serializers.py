@@ -6,7 +6,7 @@ from catalog.models import Category, District
 from catalog.serializers import CategorySerializer, DistrictSerializer
 from core.validators import validate_image_size
 
-from .models import ExecutorProfile, PortfolioPhoto, User, phone_validator
+from .models import ExecutorProfile, PortfolioPhoto, User, Verification, phone_validator
 from .profile import get_completeness
 
 
@@ -133,3 +133,23 @@ class PublicExecutorSerializer(serializers.ModelSerializer):
             "completed_count",
             "portfolio",
         ]
+
+
+class VerificationSerializer(serializers.ModelSerializer):
+    passport_front = serializers.ImageField(write_only=True, validators=[validate_image_size])
+    passport_back = serializers.ImageField(write_only=True, validators=[validate_image_size])
+    selfie_with_passport = serializers.ImageField(write_only=True, validators=[validate_image_size])
+
+    class Meta:
+        model = Verification
+        fields = [
+            "id",
+            "passport_front",
+            "passport_back",
+            "selfie_with_passport",
+            "status",
+            "reject_reason",
+            "created_at",
+            "decided_at",
+        ]
+        read_only_fields = ["status", "reject_reason", "created_at", "decided_at"]

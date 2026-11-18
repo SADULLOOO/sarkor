@@ -1,12 +1,17 @@
 import secrets
 
 from django.core.cache import cache
-from django.utils import translation
+from django.db import transaction
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from core.exceptions import WrongStatus
+from core.models import AuditLog
 from core.sms import get_sms_provider
 
-from .models import User
+from .models import User, Verification
+from .profile import refresh_trust_level
 
 OTP_LENGTH = 6
 OTP_TTL = 5 * 60
@@ -85,3 +90,65 @@ def _register_failed_attempt(phone: str) -> None:
     if cache.incr(attempts_key) >= OTP_MAX_ATTEMPTS:
         cache.set(_lock_key(phone), True, OTP_LOCK_TIME)
         cache.delete_many([_code_key(phone), attempts_key])
+
+
+VERIFIED_LEVELS = {User.TrustLevel.VERIFIED, User.TrustLevel.RELIABLE}
+
+
+def submit_verification(user, passport_front, passport_back, selfie_with_passport) -> Verification:
+    if user.trust_level in VERIFIED_LEVELS:
+        raise WrongStatus(_("Your identity is already verified."))
+    if user.verifications.filter(status=Verification.Status.PENDING).exists():
+        raise WrongStatus(_("Your documents are already being checked."))
+
+    return Verification.objects.create(
+        user=user,
+        passport_front=passport_front,
+        passport_back=passport_back,
+        selfie_with_passport=selfie_with_passport,
+    )
+
+
+def _lock_pending_verification(verification_id: int, moderator: User) -> Verification:
+    if not moderator.has_perm("users.change_verification"):
+        raise PermissionDenied
+    verification = Verification.objects.select_for_update().select_related("user").get(pk=verification_id)
+    if verification.status != Verification.Status.PENDING:
+        raise WrongStatus(_("This request is already decided."))
+    return verification
+
+
+@transaction.atomic
+def approve_verification(verification_id: int, moderator: User) -> Verification:
+    verification = _lock_pending_verification(verification_id, moderator)
+
+    verification.status = Verification.Status.APPROVED
+    verification.moderator = moderator
+    verification.decided_at = timezone.now()
+    verification.save(update_fields=["status", "moderator", "decided_at"])
+
+    user = verification.user
+    # "Caution" comes from complaints, a passport doesn't cancel it.
+    if user.trust_level != User.TrustLevel.CAUTION:
+        user.trust_level = User.TrustLevel.VERIFIED
+        user.save(update_fields=["trust_level"])
+        refresh_trust_level(user)
+
+    AuditLog.record(moderator, "approve_verification", verification)
+    return verification
+
+
+@transaction.atomic
+def reject_verification(verification_id: int, moderator: User, reason: str) -> Verification:
+    if not reason.strip():
+        raise ValidationError({"reject_reason": [_("Tell the user why the documents were rejected.")]})
+    verification = _lock_pending_verification(verification_id, moderator)
+
+    verification.status = Verification.Status.REJECTED
+    verification.reject_reason = reason.strip()
+    verification.moderator = moderator
+    verification.decided_at = timezone.now()
+    verification.save(update_fields=["status", "reject_reason", "moderator", "decided_at"])
+
+    AuditLog.record(moderator, "reject_verification", verification, reason=verification.reject_reason)
+    return verification

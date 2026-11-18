@@ -35,7 +35,8 @@ def test_staff_groups_exist():
     moderator = Group.objects.get(name="Moderator")
     admin = Group.objects.get(name="Admin")
 
-    assert set(moderator.permissions.values_list("codename", flat=True)) == {"view_user", "change_user"}
+    assert {"view_user", "change_user"} <= set(moderator.permissions.values_list("codename", flat=True))
+    assert "delete_user" not in moderator.permissions.values_list("codename", flat=True)
     assert "delete_user" in admin.permissions.values_list("codename", flat=True)
 
 

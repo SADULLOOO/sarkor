@@ -1,7 +1,13 @@
+import uuid
+
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.core.validators import RegexValidator
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
+
+from core.storage import private_storage
 
 phone_validator = RegexValidator(r"^\+992\d{9}$", _("Enter a valid phone number: +992XXXXXXXXX"))
 
@@ -11,7 +17,6 @@ class UserManager(BaseUserManager):
         if not phone:
             raise ValueError("Phone is required")
         user = self.model(phone=phone, **extra_fields)
-        # Regular users log in with OTP only.
         user.set_unusable_password()
         user.save(using=self._db)
         return user
@@ -92,3 +97,50 @@ class PortfolioPhoto(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+def passport_upload_to(instance, filename):
+    # Random name, the original one can contain the person's name.
+    extension = filename.rsplit(".", 1)[-1].lower()
+    return f"passports/{instance.user_id}/{uuid.uuid4().hex}.{extension}"
+
+
+class Verification(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        APPROVED = "approved", _("Approved")
+        REJECTED = "rejected", _("Rejected")
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="verifications")
+    passport_front = models.ImageField(upload_to=passport_upload_to, storage=private_storage)
+    passport_back = models.ImageField(upload_to=passport_upload_to, storage=private_storage)
+    selfie_with_passport = models.ImageField(upload_to=passport_upload_to, storage=private_storage)
+
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reject_reason = models.CharField(max_length=255, blank=True)
+    moderator = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="verifications_decided"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = _("passport verification")
+        verbose_name_plural = _("passport verifications")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=models.Q(status="pending"),
+                name="one_pending_verification_per_user",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} ({self.get_status_display()})"
+
+
+@receiver(post_delete, sender=Verification)
+def delete_passport_files(sender, instance, **kwargs):
+    for field in ("passport_front", "passport_back", "selfie_with_passport"):
+        getattr(instance, field).delete(save=False)

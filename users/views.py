@@ -2,7 +2,7 @@ from django.contrib.auth.models import update_last_login
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied, Throttled, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, Throttled, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -24,6 +24,7 @@ from .serializers import (
     OtpVerifySerializer,
     PortfolioPhotoSerializer,
     PublicExecutorSerializer,
+    VerificationSerializer,
 )
 
 
@@ -161,3 +162,21 @@ class ExecutorDetailView(generics.RetrieveAPIView):
         .select_related("user")
         .prefetch_related("categories", "districts", "portfolio")
     )
+
+
+class MyVerificationView(generics.GenericAPIView):
+    serializer_class = VerificationSerializer
+
+    @extend_schema(description="Status of the latest passport check. 404 if the user never sent documents.")
+    def get(self, request):
+        verification = request.user.verifications.order_by("-created_at").first()
+        if verification is None:
+            raise NotFound(_("You haven't sent documents yet."))
+        return Response(self.get_serializer(verification).data)
+
+    @extend_schema(request={"multipart/form-data": VerificationSerializer})
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        verification = services.submit_verification(request.user, **serializer.validated_data)
+        return Response(self.get_serializer(verification).data, status=status.HTTP_201_CREATED)
