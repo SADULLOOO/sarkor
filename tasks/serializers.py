@@ -57,7 +57,7 @@ class TaskSerializer(serializers.ModelSerializer):
             "created_at",
         ]
 
-    def get_is_mine(self, task):
+    def get_is_mine(self, task) -> bool:
         return task.customer_id == self.context["request"].user.id
 
     def to_representation(self, task):

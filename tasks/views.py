@@ -1,6 +1,8 @@
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -32,6 +34,27 @@ def tasks_with_details():
     )
 
 
+@extend_schema_view(
+    list=extend_schema(
+        description="Feed of open tasks of other customers.",
+        parameters=[
+            OpenApiParameter("category", OpenApiTypes.INT),
+            OpenApiParameter("district", OpenApiTypes.INT),
+            OpenApiParameter("type", OpenApiTypes.STR, enum=Task.Type.values),
+        ],
+    ),
+    create=extend_schema(responses={201: TaskSerializer}),
+    partial_update=extend_schema(responses=TaskSerializer),
+    my=extend_schema(description="Tasks where I am the customer."),
+    assigned=extend_schema(description="Tasks where I am the selected executor."),
+    delete_photo=extend_schema(responses={204: None}),
+    withdraw_response=extend_schema(responses={204: None}),
+    select=extend_schema(request=SelectExecutorSerializer, responses=TaskSerializer),
+    start=extend_schema(request=None, responses=TaskSerializer),
+    complete=extend_schema(request=None, responses=TaskSerializer),
+    cancel=extend_schema(request=None, responses=TaskSerializer),
+    no_show=extend_schema(request=None, responses=TaskSerializer),
+)
 class TaskViewSet(
     mixins.CreateModelMixin,
     mixins.RetrieveModelMixin,
@@ -43,6 +66,9 @@ class TaskViewSet(
     http_method_names = ["get", "post", "patch", "delete"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Task.objects.none()
+
         user = self.request.user
         queryset = tasks_with_details()
 
@@ -123,6 +149,13 @@ class TaskViewSet(
         photo.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    @extend_schema(
+        methods=["GET"],
+        responses=ResponseSerializer(many=True),
+        parameters=[OpenApiParameter("verified_only", OpenApiTypes.BOOL)],
+        description="Customer gets all responses (reliable and verified first), executor only their own.",
+    )
+    @extend_schema(methods=["POST"], responses={201: ResponseSerializer})
     @action(detail=True, methods=["get", "post"])
     def responses(self, request, pk=None):
         task = self.get_object()
@@ -210,6 +243,8 @@ class ExecutorReviewListView(generics.ListAPIView):
     pagination_class = NewestFirstPagination
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Review.objects.none()
         executor_id = self.kwargs["user_id"]
         return Review.objects.filter(target_id=executor_id, task__executor_id=executor_id).select_related(
             "author"

@@ -11,7 +11,7 @@ class TranslatedNameMixin(models.Model):
         abstract = True
 
     @property
-    def name(self):
+    def name(self) -> str:
         if translation.get_language() == "tg":
             return self.name_tg
         return self.name_ru

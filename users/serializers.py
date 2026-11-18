@@ -1,4 +1,5 @@
 from django.utils.translation import gettext as _
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from catalog.models import Category, District
@@ -22,10 +23,26 @@ class LogoutSerializer(serializers.Serializer):
     refresh = serializers.CharField()
 
 
+class DetailSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+
+
 class AuthUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "phone", "name", "language", "is_customer", "is_executor", "trust_level"]
+
+
+class AuthTokensSerializer(serializers.Serializer):
+    access = serializers.CharField()
+    refresh = serializers.CharField()
+    is_new = serializers.BooleanField()
+    user = AuthUserSerializer()
+
+
+class CompletenessSerializer(serializers.Serializer):
+    percent = serializers.IntegerField()
+    missing = serializers.ListField(child=serializers.CharField())
 
 
 class MeSerializer(serializers.ModelSerializer):
@@ -39,6 +56,7 @@ class MeSerializer(serializers.ModelSerializer):
     def validate_name(self, value):
         return value.strip()
 
+    @extend_schema_field(CompletenessSerializer(allow_null=True))
     def get_profile_completeness(self, user):
         profile = getattr(user, "executor_profile", None)
         if profile is None:

@@ -1,5 +1,6 @@
 from django.contrib.auth.models import update_last_login
 from django.utils.translation import gettext as _
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied, Throttled, ValidationError
 from rest_framework.permissions import AllowAny
@@ -13,7 +14,9 @@ from .models import ExecutorProfile, PortfolioPhoto
 from .permissions import IsExecutor
 from .profile import refresh_trust_level
 from .serializers import (
+    AuthTokensSerializer,
     AuthUserSerializer,
+    DetailSerializer,
     ExecutorProfileSerializer,
     LogoutSerializer,
     MeSerializer,
@@ -28,6 +31,7 @@ class OtpRequestView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OtpRequestSerializer, responses={200: DetailSerializer})
     def post(self, request):
         serializer = OtpRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -44,6 +48,11 @@ class OtpVerifyView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        request=OtpVerifySerializer,
+        responses={200: AuthTokensSerializer, 201: AuthTokensSerializer},
+        description="201 on the first login (user created), 200 for existing users.",
+    )
     def post(self, request):
         serializer = OtpVerifySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -76,6 +85,7 @@ class LogoutView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(request=LogoutSerializer, responses={204: None})
     def post(self, request):
         serializer = LogoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -129,9 +139,12 @@ class PortfolioPhotoListView(generics.CreateAPIView):
 
 
 class PortfolioPhotoDetailView(generics.DestroyAPIView):
+    serializer_class = PortfolioPhotoSerializer
     permission_classes = [IsExecutor]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return PortfolioPhoto.objects.none()
         return PortfolioPhoto.objects.filter(profile__user=self.request.user)
 
     def perform_destroy(self, instance):

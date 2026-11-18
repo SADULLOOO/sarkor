@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
     "rest_framework_simplejwt.token_blacklist",
     "core",
     "users",
@@ -121,6 +122,17 @@ REST_FRAMEWORK = {
         "users.permissions.IsNotBlocked",
     ],
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Sarkor API",
+    "DESCRIPTION": "Sarkor backend API. Errors always come as {code, message, fields}.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    # Group endpoints by the first part after /api/v1/: auth, me, tasks...
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
 }
 
 SIMPLE_JWT = {
