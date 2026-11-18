@@ -13,3 +13,10 @@ def test_schema_is_public(api_client):
 
 def test_swagger_page_opens(api_client):
     assert api_client.get("/api/docs/").status_code == 200
+
+
+def test_docs_ignore_bad_token(api_client):
+    api_client.credentials(HTTP_AUTHORIZATION="Bearer expired.or.wrong")
+
+    assert api_client.get("/api/docs/").status_code == 200
+    assert api_client.get("/api/schema/").status_code == 200

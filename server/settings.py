@@ -133,6 +133,8 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     # Group endpoints by the first part after /api/v1/: auth, me, tasks...
     "SCHEMA_PATH_PREFIX": r"/api/v1",
+    # The docs page itself is public, an old token in the browser must not break it.
+    "SERVE_AUTHENTICATION": [],
 }
 
 SIMPLE_JWT = {
