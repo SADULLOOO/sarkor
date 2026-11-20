@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -157,4 +158,19 @@ LOGGING = {
         "console": {"class": "logging.StreamHandler"},
     },
     "root": {"handlers": ["console"], "level": "INFO"},
+}
+
+
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://127.0.0.1:6379/2")
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_ALWAYS_EAGER = os.getenv("CELERY_TASK_ALWAYS_EAGER", "False") == "True"
+CELERY_BEAT_SCHEDULE = {
+    "check-delivery-deadlines": {
+        "task": "deliveries.tasks.check_delivery_deadlines",
+        "schedule": crontab(minute="*/5"),
+    },
+    "close-stale-tasks": {
+        "task": "tasks.tasks.close_stale_tasks",
+        "schedule": crontab(hour=3, minute=0),
+    },
 }

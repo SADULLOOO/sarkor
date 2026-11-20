@@ -2,8 +2,10 @@ Django==5.2.19
 djangorestframework==3.18.3
 djangorestframework_simplejwt==5.5.1
 drf-spectacular==0.30.0
+celery==5.7.0
 django-redis==7.0.0
 psycopg[binary]==3.3.9
 pillow==13.0.0
 python-dotenv==1.2.4
+pywebpush==2.5.0
 tzdata==2026.6

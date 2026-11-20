@@ -7,7 +7,10 @@ from PIL import Image
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from server.celery import app as celery_app
 from users.models import User
+
+celery_app.conf.task_always_eager = True
 
 
 @pytest.fixture(autouse=True)
