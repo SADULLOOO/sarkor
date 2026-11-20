@@ -9,6 +9,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from core.exceptions import WrongStatus
 from core.models import AuditLog
 from core.sms import get_sms_provider
+from notifications import events
 
 from .models import User, Verification
 from .profile import refresh_trust_level
@@ -135,6 +136,7 @@ def approve_verification(verification_id: int, moderator: User) -> Verification:
         refresh_trust_level(user)
 
     AuditLog.record(moderator, "approve_verification", verification)
+    events.verification_decided(verification)
     return verification
 
 
@@ -151,4 +153,5 @@ def reject_verification(verification_id: int, moderator: User, reason: str) -> V
     verification.save(update_fields=["status", "reject_reason", "moderator", "decided_at"])
 
     AuditLog.record(moderator, "reject_verification", verification, reason=verification.reject_reason)
+    events.verification_decided(verification)
     return verification

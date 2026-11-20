@@ -24,6 +24,7 @@ from .serializers import (
     TaskSerializer,
     TaskWriteSerializer,
 )
+from .tasks import WIDEN_URGENT_AFTER, broadcast_urgent_task, widen_urgent_task
 
 
 def tasks_with_details():
@@ -112,6 +113,10 @@ class TaskViewSet(
         if not request.user.is_customer:
             request.user.is_customer = True
             request.user.save(update_fields=["is_customer"])
+
+        if task.type == Task.Type.URGENT:
+            broadcast_urgent_task.delay(task.id)
+            widen_urgent_task.apply_async(args=[task.id], countdown=WIDEN_URGENT_AFTER)
 
         return Response(self._read(task), status=status.HTTP_201_CREATED)
 

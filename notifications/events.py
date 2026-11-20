@@ -1,0 +1,66 @@
+from django.utils import translation
+from django.utils.translation import gettext as _
+
+from .models import Notification
+from .services import notify
+
+
+def new_response(response):
+    customer = response.task.customer
+    with translation.override(customer.language):
+        title = _("New response to your task")
+        body = _("%(name)s offers %(price)s somoni") % {
+            "name": response.executor.name,
+            "price": response.price,
+        }
+    notify(customer, Notification.Kind.NEW_RESPONSE, title, body, {"task_id": response.task_id})
+
+
+def executor_selected(task):
+    executor = task.executor
+    with translation.override(executor.language):
+        title = _("You were selected")
+        body = _("The customer chose you for task #%(id)s") % {"id": task.id}
+    notify(executor, Notification.Kind.SELECTED, title, body, {"task_id": task.id}, sms_fallback=True)
+
+
+def chat_message(message):
+    conversation = message.conversation
+    if message.author_id == conversation.customer_id:
+        receiver = conversation.executor
+    else:
+        receiver = conversation.customer
+
+    with translation.override(receiver.language):
+        title = _("New message from %(name)s") % {"name": message.author.name}
+    body = message.text[:100]
+    notify(receiver, Notification.Kind.CHAT_MESSAGE, title, body, {"conversation_id": conversation.id})
+
+
+def delivery_status(delivery):
+    customer = delivery.task.customer
+    with translation.override(customer.language):
+        if delivery.delivered_at:
+            title = _("Delivery handed over")
+        else:
+            title = _("Courier picked up the cargo")
+    notify(customer, Notification.Kind.DELIVERY_STATUS, title, "", {"delivery_id": delivery.id})
+
+
+def verification_decided(verification):
+    user = verification.user
+    with translation.override(user.language):
+        if verification.status == "approved":
+            title = _("Your identity is verified")
+            body = ""
+        else:
+            title = _("Documents were rejected")
+            body = verification.reject_reason
+    notify(user, Notification.Kind.VERIFICATION, title, body, {"verification_id": verification.id})
+
+
+def urgent_task(task, executor):
+    with translation.override(executor.language):
+        title = _("Urgent task: %(category)s") % {"category": task.category.name}
+    body = task.description[:100]
+    notify(executor, Notification.Kind.URGENT_TASK, title, body, {"task_id": task.id})

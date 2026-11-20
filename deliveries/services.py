@@ -10,6 +10,7 @@ from catalog.models import Category
 from core.exceptions import WrongStatus
 from core.models import AuditLog
 from core.sms import get_sms_provider
+from notifications import events
 from tasks.models import Task
 from tasks.services import mark_completed
 
@@ -108,6 +109,7 @@ def confirm_pickup(delivery_id: int, courier, code: str, photo) -> Delivery:
             task.status = Task.Status.IN_PROGRESS
             task.started_at = delivery.picked_up_at
             task.save(update_fields=["status", "started_at", "updated_at"])
+            events.delivery_status(delivery)
         else:
             _register_wrong_code(delivery, courier)
 
@@ -128,6 +130,7 @@ def confirm_handover(delivery_id: int, courier, code: str, photo) -> Delivery:
             delivery.delivered_at = timezone.now()
             delivery.save(update_fields=["handover_photo", "delivered_at"])
             mark_completed(delivery.task)
+            events.delivery_status(delivery)
         else:
             _register_wrong_code(delivery, courier)
 

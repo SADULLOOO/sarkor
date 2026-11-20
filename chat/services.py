@@ -2,6 +2,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from notifications import events
 from tasks.models import Response
 
 from .masking import mask_contacts
@@ -44,6 +45,7 @@ def send_message(conversation, author, text="", photo=None):
     )
     # Bump updated_at so the chat list is sorted by the last message.
     conversation.save(update_fields=["updated_at"])
+    events.chat_message(message)
     return message
 
 

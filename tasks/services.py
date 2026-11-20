@@ -9,6 +9,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from core.exceptions import WrongStatus
 from core.models import PlatformSettings
+from notifications import events
 from users.models import ExecutorProfile, User
 from users.profile import refresh_trust_level
 
@@ -43,7 +44,9 @@ def create_response(task_id: int, executor: User, price, comment: str = "") -> R
     if task.responses.count() >= platform.max_responses_per_task:
         raise WrongStatus(_("The task already has enough responses."))
 
-    return Response.objects.create(task=task, executor=executor, price=price, comment=comment)
+    response = Response.objects.create(task=task, executor=executor, price=price, comment=comment)
+    events.new_response(response)
+    return response
 
 
 def responses_for_customer(task: Task, verified_only: bool = False):
@@ -88,6 +91,7 @@ def select_executor(task_id: int, customer: User, response_id: int) -> Task:
     task.status = Task.Status.ASSIGNED
     task.assigned_at = timezone.now()
     task.save(update_fields=["executor", "status", "assigned_at", "updated_at"])
+    events.executor_selected(task)
 
     if task.type == Task.Type.DELIVERY:
         from deliveries.services import notify_recipient

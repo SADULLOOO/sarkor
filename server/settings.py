@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "tasks",
     "deliveries",
     "chat",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -150,6 +151,10 @@ SIMPLE_JWT = {
 
 SMS_PROVIDER = os.getenv("SMS_PROVIDER", "core.sms.ConsoleSmsProvider")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
+
+VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
+VAPID_ADMIN_EMAIL = os.getenv("VAPID_ADMIN_EMAIL", "admin@example.com")
 
 LOGGING = {
     "version": 1,
