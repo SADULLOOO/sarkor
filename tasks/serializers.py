@@ -72,6 +72,16 @@ class TaskSerializer(serializers.ModelSerializer):
         else:
             for field in ("address", "latitude", "longitude"):
                 data[field] = None
+
+        if task.type == Task.Type.DELIVERY:
+            delivery = task.delivery
+            data["delivery"] = {
+                "id": delivery.id,
+                "declared_value": str(delivery.declared_value),
+                "deadline": delivery.deadline,
+            }
+            if task.is_participant(user):
+                data["delivery"]["to_address"] = delivery.to_address
         return data
 
 
@@ -111,7 +121,12 @@ class TaskWriteSerializer(serializers.ModelSerializer):
         else:
             attrs["scheduled_at"] = None
 
-        attrs["type"] = Task.Type.URGENT if timing == Task.Timing.URGENT else Task.Type.ONE_OFF
+        if self.instance and self.instance.type == Task.Type.DELIVERY:
+            return attrs
+        if timing == Task.Timing.URGENT:
+            attrs["type"] = Task.Type.URGENT
+        else:
+            attrs["type"] = Task.Type.ONE_OFF
         return attrs
 
 

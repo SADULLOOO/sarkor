@@ -34,6 +34,10 @@ def create_response(task_id: int, executor: User, price, comment: str = "") -> R
         and executor.trust_level not in TRUSTED_LEVELS
     ):
         raise PermissionDenied(_("Only verified executors can respond to this task."))
+    if task.type == Task.Type.DELIVERY:
+        declared_value = task.delivery.declared_value
+        if declared_value > platform.valuable_cargo_limit and executor.trust_level not in TRUSTED_LEVELS:
+            raise PermissionDenied(_("Only verified couriers can take valuable cargo."))
     if task.responses.filter(executor=executor).exists():
         raise ValidationError(_("You have already responded to this task."))
     if task.responses.count() >= platform.max_responses_per_task:
@@ -84,7 +88,18 @@ def select_executor(task_id: int, customer: User, response_id: int) -> Task:
     task.status = Task.Status.ASSIGNED
     task.assigned_at = timezone.now()
     task.save(update_fields=["executor", "status", "assigned_at", "updated_at"])
+
+    if task.type == Task.Type.DELIVERY:
+        from deliveries.services import notify_recipient
+
+        delivery = task.delivery
+        transaction.on_commit(lambda: notify_recipient(delivery))
     return task
+
+
+def _check_not_delivery(task: Task) -> None:
+    if task.type == Task.Type.DELIVERY:
+        raise WrongStatus(_("Deliveries are started and finished with pickup and handover codes."))
 
 
 @transaction.atomic
@@ -92,6 +107,7 @@ def start_task(task_id: int, executor: User) -> Task:
     task = _lock_task(task_id)
     if task.executor_id != executor.id:
         raise PermissionDenied
+    _check_not_delivery(task)
     _check_status(task, Task.Status.ASSIGNED)
 
     task.status = Task.Status.IN_PROGRESS
@@ -105,15 +121,20 @@ def complete_task(task_id: int, user: User) -> Task:
     task = _lock_task(task_id)
     if not task.is_participant(user):
         raise PermissionDenied
+    _check_not_delivery(task)
     _check_status(task, Task.Status.ASSIGNED, Task.Status.IN_PROGRESS)
 
+    mark_completed(task)
+    return task
+
+
+def mark_completed(task: Task) -> None:
     task.status = Task.Status.COMPLETED
     task.completed_at = timezone.now()
     task.save(update_fields=["status", "completed_at", "updated_at"])
 
     ExecutorProfile.objects.filter(user_id=task.executor_id).update(completed_count=F("completed_count") + 1)
     refresh_trust_level(task.executor)
-    return task
 
 
 @transaction.atomic

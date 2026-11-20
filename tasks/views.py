@@ -28,7 +28,7 @@ from .serializers import (
 
 def tasks_with_details():
     return (
-        Task.objects.select_related("category", "district", "customer", "executor")
+        Task.objects.select_related("category", "district", "customer", "executor", "delivery")
         .prefetch_related("photos")
         .annotate(responses_count=Count("responses"))
     )

@@ -123,6 +123,9 @@ REST_FRAMEWORK = {
         "users.permissions.IsNotBlocked",
     ],
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
+    "DEFAULT_THROTTLE_RATES": {
+        "tracking": "30/min",
+    },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
@@ -145,6 +148,7 @@ SIMPLE_JWT = {
 
 
 SMS_PROVIDER = os.getenv("SMS_PROVIDER", "core.sms.ConsoleSmsProvider")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 LOGGING = {
     "version": 1,
