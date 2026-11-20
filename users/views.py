@@ -9,6 +9,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from safety import services as safety
+
 from . import services
 from .models import ExecutorProfile, PortfolioPhoto
 from .permissions import IsExecutor
@@ -27,6 +29,14 @@ from .serializers import (
     VerificationSerializer,
 )
 
+DEVICE_HEADER = "HTTP_X_DEVICE_FINGERPRINT"
+
+
+def _check_blacklist(request, phone):
+    device = request.META.get(DEVICE_HEADER, "")
+    if safety.is_blacklisted(phone=phone, device_fingerprint=device):
+        raise PermissionDenied(_("Access is denied. Please contact support."))
+
 
 class OtpRequestView(APIView):
     authentication_classes = []
@@ -36,6 +46,7 @@ class OtpRequestView(APIView):
     def post(self, request):
         serializer = OtpRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        _check_blacklist(request, serializer.validated_data["phone"])
 
         try:
             services.request_otp(serializer.validated_data["phone"], language=request.LANGUAGE_CODE)
@@ -57,6 +68,7 @@ class OtpVerifyView(APIView):
     def post(self, request):
         serializer = OtpVerifySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        _check_blacklist(request, serializer.validated_data["phone"])
 
         try:
             user, created = services.verify_otp(**serializer.validated_data)
@@ -68,6 +80,7 @@ class OtpVerifyView(APIView):
         if user.is_blocked or not user.is_active:
             raise PermissionDenied(_("Your account is blocked."))
 
+        safety.remember_device(user, request.META.get(DEVICE_HEADER, ""))
         refresh = RefreshToken.for_user(user)
         update_last_login(None, user)
 

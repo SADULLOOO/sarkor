@@ -11,6 +11,8 @@ from rest_framework.response import Response
 from core.exceptions import WrongStatus
 from core.models import PlatformSettings
 from core.pagination import NewestFirstPagination
+from safety import services as safety
+from safety.models import RiskSignal
 from users.permissions import IsExecutor
 
 from . import services
@@ -113,6 +115,10 @@ class TaskViewSet(
         if not request.user.is_customer:
             request.user.is_customer = True
             request.user.save(update_fields=["is_customer"])
+
+        budget_limit = PlatformSettings.load().newbie_budget_limit
+        if task.budget and task.budget > budget_limit and safety.is_new_account(request.user):
+            safety.add_signal(request.user, RiskSignal.Kind.NEW_ACCOUNT_VALUABLE, task=task)
 
         if task.type == Task.Type.URGENT:
             broadcast_urgent_task.delay(task.id)

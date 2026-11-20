@@ -3,10 +3,12 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from notifications import events
+from safety import services as safety
+from safety.models import RiskSignal
 from tasks.models import Response
 from vacancies.models import VacancyApplication
 
-from .masking import mask_contacts
+from .masking import has_card_number, mask_contacts
 from .models import Conversation, Message
 
 
@@ -49,8 +51,14 @@ def send_message(conversation, author, text="", photo=None):
     if not text and not photo:
         raise ValidationError({"text": [_("Write a message or attach a photo.")]})
 
+    contacts_are_open = conversation.contacts_are_open()
+    if safety.has_stop_words(text):
+        safety.add_signal(author, RiskSignal.Kind.STOP_WORDS, conversation_id=conversation.id)
+    elif not contacts_are_open and has_card_number(text):
+        safety.add_signal(author, RiskSignal.Kind.CARD_IN_CHAT, conversation_id=conversation.id)
+
     is_masked = False
-    if not conversation.contacts_are_open():
+    if not contacts_are_open:
         text, is_masked = mask_contacts(text)
 
     message = Message.objects.create(

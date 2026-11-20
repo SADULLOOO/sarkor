@@ -1,4 +1,9 @@
+from datetime import timedelta
 from decimal import Decimal
+
+from django.utils import timezone
+
+from safety.models import Complaint
 
 from .models import ExecutorProfile, User
 
@@ -32,11 +37,16 @@ def get_completeness(profile: ExecutorProfile) -> tuple[int, list[str]]:
 
 
 def _is_reliable(profile: ExecutorProfile | None) -> bool:
-    return (
-        profile is not None
-        and profile.completed_count >= RELIABLE_MIN_COMPLETED
-        and profile.rating >= RELIABLE_MIN_RATING
-    )
+    if profile is None:
+        return False
+    if profile.completed_count < RELIABLE_MIN_COMPLETED or profile.rating < RELIABLE_MIN_RATING:
+        return False
+
+    since = timezone.now() - timedelta(days=90)
+    has_complaints = Complaint.objects.filter(
+        target_user_id=profile.user_id, status=Complaint.Status.CONFIRMED, resolved_at__gte=since
+    ).exists()
+    return not has_complaints
 
 
 def refresh_trust_level(user: User) -> None:

@@ -10,6 +10,8 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from core.exceptions import WrongStatus
 from core.models import PlatformSettings
 from notifications import events
+from safety import services as safety
+from safety.models import RiskSignal
 from users.models import ExecutorProfile, User
 from users.profile import refresh_trust_level
 
@@ -151,7 +153,11 @@ def cancel_task(task_id: int, customer: User) -> Task:
     task.status = Task.Status.CANCELLED
     task.cancelled_at = timezone.now()
     task.save(update_fields=["status", "cancelled_at", "updated_at"])
-    # TODO: risk signal for too many cancellations once antifraud (M8) is in.
+
+    since = timezone.now() - timedelta(days=30)
+    cancellations = Task.objects.filter(customer=customer, cancelled_at__gte=since).count()
+    if cancellations >= PlatformSettings.load().cancellations_limit:
+        safety.add_signal(customer, RiskSignal.Kind.CANCELLATIONS, task=task, count=cancellations)
     return task
 
 

@@ -16,6 +16,7 @@ urlpatterns = [
     path("api/v1/", include("chat.urls")),
     path("api/v1/", include("notifications.urls")),
     path("api/v1/", include("vacancies.urls")),
+    path("api/v1/", include("safety.urls")),
 ]
 
 if settings.DEBUG:

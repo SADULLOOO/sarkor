@@ -8,9 +8,11 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from catalog.models import Category
 from core.exceptions import WrongStatus
-from core.models import AuditLog
+from core.models import AuditLog, PlatformSettings
 from core.sms import get_sms_provider
 from notifications import events
+from safety import services as safety
+from safety.models import RiskSignal
 from tasks.models import Task
 from tasks.services import mark_completed
 
@@ -54,6 +56,10 @@ def create_delivery(customer, data) -> Delivery:
     if not customer.is_customer:
         customer.is_customer = True
         customer.save(update_fields=["is_customer"])
+
+    is_valuable = delivery.declared_value > PlatformSettings.load().valuable_cargo_limit
+    if is_valuable and safety.is_new_account(customer):
+        safety.add_signal(customer, RiskSignal.Kind.NEW_ACCOUNT_VALUABLE, task=task)
     return delivery
 
 
@@ -87,6 +93,7 @@ def _register_wrong_code(delivery: Delivery, courier) -> None:
         delivery.flagged_at = timezone.now()
         fields.append("flagged_at")
         AuditLog.record(courier, "delivery_wrong_codes", delivery, attempts=delivery.wrong_code_attempts)
+        safety.add_signal(courier, RiskSignal.Kind.WRONG_CODES, task=delivery.task)
     delivery.save(update_fields=fields)
 
 
@@ -141,7 +148,7 @@ def confirm_handover(delivery_id: int, courier, code: str, photo) -> Delivery:
 
 def check_deadlines() -> int:
     """Warn the customer and flag the delivery for moderators when the deadline is missed."""
-    late_deliveries = Delivery.objects.select_related("task__customer").filter(
+    late_deliveries = Delivery.objects.select_related("task__customer", "task__executor").filter(
         delivered_at__isnull=True,
         deadline_alert_sent_at__isnull=True,
         deadline__lt=timezone.now(),
@@ -160,5 +167,7 @@ def check_deadlines() -> int:
             delivery.flagged_at = delivery.deadline_alert_sent_at
         delivery.save(update_fields=["deadline_alert_sent_at", "flagged_at"])
         AuditLog.record(None, "delivery_deadline_missed", delivery)
+        if delivery.task.executor:
+            safety.add_signal(delivery.task.executor, RiskSignal.Kind.LATE_DELIVERY, task=delivery.task)
         count += 1
     return count

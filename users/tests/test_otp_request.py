@@ -5,6 +5,8 @@ from django.core.cache import cache
 
 from users.services import OTP_REQUEST_LIMIT, generate_otp
 
+pytestmark = pytest.mark.django_db
+
 URL = "/api/v1/auth/otp/request"
 PHONE = "+992901234567"
 
