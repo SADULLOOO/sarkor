@@ -11,6 +11,13 @@ class Conversation(models.Model):
     task_response = models.OneToOneField(
         "tasks.Response", on_delete=models.CASCADE, null=True, blank=True, related_name="conversation"
     )
+    vacancy_application = models.OneToOneField(
+        "vacancies.VacancyApplication",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="conversation",
+    )
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     executor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -28,6 +35,8 @@ class Conversation(models.Model):
     def contacts_are_open(self):
         if self.task_response_id:
             return self.task_response.status == Response.Status.ACCEPTED
+        if self.vacancy_application_id:
+            return self.vacancy_application.status == "invited"
         return False
 
 

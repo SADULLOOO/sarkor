@@ -30,9 +30,11 @@ class ConversationListView(generics.ListAPIView):
     def post(self, request):
         serializer = StartConversationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        conversation = services.get_or_create_for_response(
-            serializer.validated_data["response"], request.user
-        )
+        data = serializer.validated_data
+        if data.get("response"):
+            conversation = services.get_or_create_for_response(data["response"], request.user)
+        else:
+            conversation = services.get_or_create_for_application(data["application"], request.user)
         return Response(ConversationSerializer(conversation, context={"request": request}).data)
 
 

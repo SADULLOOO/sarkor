@@ -25,6 +25,7 @@ class ConversationSerializer(serializers.ModelSerializer):
             "id",
             "task_id",
             "task_response",
+            "vacancy_application",
             "customer",
             "executor",
             "last_message",
@@ -40,4 +41,10 @@ class ConversationSerializer(serializers.ModelSerializer):
 
 
 class StartConversationSerializer(serializers.Serializer):
-    response = serializers.IntegerField()
+    response = serializers.IntegerField(required=False)
+    application = serializers.IntegerField(required=False)
+
+    def validate(self, attrs):
+        if not attrs.get("response") and not attrs.get("application"):
+            raise serializers.ValidationError("Send response or application id.")
+        return attrs

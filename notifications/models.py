@@ -11,6 +11,7 @@ class Notification(models.Model):
         CHAT_MESSAGE = "chat_message", _("New message")
         DELIVERY_STATUS = "delivery_status", _("Delivery status")
         VERIFICATION = "verification", _("Passport check")
+        VACANCY = "vacancy", _("Vacancy")
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     kind = models.CharField(max_length=30, choices=Kind.choices)

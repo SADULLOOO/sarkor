@@ -4,6 +4,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from notifications import events
 from tasks.models import Response
+from vacancies.models import VacancyApplication
 
 from .masking import mask_contacts
 from .models import Conversation, Message
@@ -21,6 +22,22 @@ def get_or_create_for_response(response_id, user):
     conversation, _created = Conversation.objects.get_or_create(
         task_response=response,
         defaults={"customer": customer, "executor": response.executor},
+    )
+    return conversation
+
+
+def get_or_create_for_application(application_id, user):
+    application = VacancyApplication.objects.select_related("vacancy").filter(pk=application_id).first()
+    if application is None:
+        raise ValidationError({"application": [_("Application not found.")]})
+
+    employer_id = application.vacancy.employer_id
+    if user.id not in (employer_id, application.applicant_id):
+        raise PermissionDenied
+
+    conversation, _created = Conversation.objects.get_or_create(
+        vacancy_application=application,
+        defaults={"customer_id": employer_id, "executor_id": application.applicant_id},
     )
     return conversation
 

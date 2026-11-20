@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "deliveries",
     "chat",
     "notifications",
+    "vacancies",
 ]
 
 MIDDLEWARE = [
@@ -139,6 +140,9 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": r"/api/v1",
     "SERVE_AUTHENTICATION": [],
+    "ENUM_NAME_OVERRIDES": {
+        "NotificationKindEnum": "notifications.models.Notification.Kind",
+    },
 }
 
 SIMPLE_JWT = {

@@ -64,3 +64,21 @@ def urgent_task(task, executor):
         title = _("Urgent task: %(category)s") % {"category": task.category.name}
     body = task.description[:100]
     notify(executor, Notification.Kind.URGENT_TASK, title, body, {"task_id": task.id})
+
+
+def vacancy_application(application):
+    employer = application.vacancy.employer
+    with translation.override(employer.language):
+        title = _("New application: %(title)s") % {"title": application.vacancy.title}
+    body = application.applicant.name
+    notify(employer, Notification.Kind.VACANCY, title, body, {"vacancy_id": application.vacancy_id})
+
+
+def vacancy_application_status(application):
+    applicant = application.applicant
+    with translation.override(applicant.language):
+        if application.status == "invited":
+            title = _("You are invited: %(title)s") % {"title": application.vacancy.title}
+        else:
+            title = _("The employer declined: %(title)s") % {"title": application.vacancy.title}
+    notify(applicant, Notification.Kind.VACANCY, title, "", {"vacancy_id": application.vacancy_id})
