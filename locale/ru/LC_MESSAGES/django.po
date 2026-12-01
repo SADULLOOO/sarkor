@@ -1,0 +1,317 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "%(name)s offers %(price)s somoni"
+msgstr "%(name)s предлагает %(price)s сомони"
+
+msgid "Accepted"
+msgstr "Принят"
+
+msgid "Access is denied. Please contact support."
+msgstr "Доступ запрещён. Обратитесь в поддержку."
+
+msgid "Active"
+msgstr "Активна"
+
+msgid "Application not found."
+msgstr "Отклик не найден."
+
+msgid "Approved"
+msgstr "Одобрено"
+
+msgid "Bad work"
+msgstr "Плохая работа"
+
+msgid "Budget must be greater than zero."
+msgstr "Бюджет должен быть больше нуля."
+
+msgid "Cancelled"
+msgstr "Отменён"
+
+msgid "Caution"
+msgstr "Осторожно"
+
+msgid "Choose date and time."
+msgstr "Выберите дату и время."
+
+msgid "Choose invited or rejected."
+msgstr "Выберите «приглашён» или «отказ»."
+
+msgid "Choose who or what you complain about."
+msgstr "Укажите, на кого или на что жалоба."
+
+msgid "Closed"
+msgstr "Закрыт"
+
+msgid "Completed"
+msgstr "Выполнен"
+
+msgid "Confirmed"
+msgstr "Подтверждена"
+
+msgid "Courier picked up the cargo"
+msgstr "Курьер забрал груз"
+
+msgid "Date and time"
+msgstr "Дата и время"
+
+msgid "Date must be in the future."
+msgstr "Дата должна быть в будущем."
+
+msgid "Deadline must be in the future."
+msgstr "Срок должен быть в будущем."
+
+msgid "Deliveries are started and finished with pickup and handover codes."
+msgstr "Доставка начинается и завершается кодами получения и вручения."
+
+msgid "Delivery"
+msgstr "Доставка"
+
+msgid "Delivery handed over"
+msgstr "Доставка вручена"
+
+msgid "Delivery status"
+msgstr "Статус доставки"
+
+msgid "Did not come"
+msgstr "Не пришёл"
+
+msgid "Documents were rejected"
+msgstr "Документы отклонены"
+
+msgid "Enter a valid phone number: +992XXXXXXXXX"
+msgstr "Введите номер в формате +992XXXXXXXXX"
+
+msgid "Executor selected"
+msgstr "Исполнитель выбран"
+
+msgid "Fake task or vacancy"
+msgstr "Фейковый заказ или вакансия"
+
+msgid "Fraud or prepayment request"
+msgstr "Мошенничество или просьба о предоплате"
+
+msgid "Full day"
+msgstr "Полный день"
+
+msgid "Image is too large, max %(size)s MB."
+msgstr "Фото слишком большое, максимум %(size)s МБ."
+
+msgid "In progress"
+msgstr "В работе"
+
+msgid "Invalid or expired token."
+msgstr "Токен недействителен или истёк."
+
+msgid "Invited"
+msgstr "Приглашён"
+
+msgid "Looking for executor"
+msgstr "Поиск исполнителя"
+
+msgid "Max %(max)s photos."
+msgstr "Не больше %(max)s фото."
+
+msgid "New"
+msgstr "Новый"
+
+msgid "New application: %(title)s"
+msgstr "Новый отклик: %(title)s"
+
+msgid "New message"
+msgstr "Новое сообщение"
+
+msgid "New message from %(name)s"
+msgstr "Новое сообщение от %(name)s"
+
+msgid "New response"
+msgstr "Новый отклик"
+
+msgid "New response to your task"
+msgstr "Новый отклик на ваш заказ"
+
+msgid "New urgent task"
+msgstr "Новый срочный заказ"
+
+msgid "Newbie"
+msgstr "Новичок"
+
+msgid "One-off"
+msgstr "Разовый"
+
+msgid "Only customers can do this."
+msgstr "Это доступно только заказчикам."
+
+msgid "Only executors can do this."
+msgstr "Это доступно только исполнителям."
+
+msgid "Only verified couriers can take valuable cargo."
+msgstr "Ценный груз могут взять только проверенные курьеры."
+
+msgid "Only verified executors can respond to this task."
+msgstr "На этот заказ могут откликнуться только проверенные исполнители."
+
+msgid "Other"
+msgstr "Другое"
+
+msgid "Part time"
+msgstr "Частичная занятость"
+
+msgid "Passport check"
+msgstr "Проверка паспорта"
+
+msgid "Pending"
+msgstr "На проверке"
+
+msgid "Please check the entered data."
+msgstr "Проверьте введённые данные."
+
+msgid "Profile filled"
+msgstr "Профиль заполнен"
+
+msgid "Prohibited content"
+msgstr "Запрещённое содержимое"
+
+msgid "Rejected"
+msgstr "Отклонено"
+
+msgid "Reliable"
+msgstr "Надёжный"
+
+msgid "Response not found."
+msgstr "Отклик не найден."
+
+msgid "Rude behaviour"
+msgstr "Грубое поведение"
+
+msgid "Sarkor: a courier is on the way. Code for the courier: %(code)s. Status: %(url)s"
+msgstr "Саркор: курьер в пути. Код для курьера: %(code)s. Статус: %(url)s"
+
+msgid "Sarkor: delivery #%(id)s is late. We are checking it."
+msgstr "Саркор: доставка #%(id)s опаздывает. Мы проверяем."
+
+msgid "Shifts"
+msgstr "Сменный график"
+
+msgid "Tell the user why the documents were rejected."
+msgstr "Укажите причину отказа."
+
+msgid "The code has been sent."
+msgstr "Код отправлен."
+
+msgid "The customer chose you for task #%(id)s"
+msgstr "Заказчик выбрал вас для заказа #%(id)s"
+
+msgid "The employer declined: %(title)s"
+msgstr "Работодатель отказал: %(title)s"
+
+msgid "The task already has enough responses."
+msgstr "На заказ уже достаточно откликов."
+
+msgid "The task can't be changed after an executor is selected."
+msgstr "Заказ нельзя изменить после выбора исполнителя."
+
+msgid "The task is not accepting responses."
+msgstr "Заказ не принимает отклики."
+
+msgid "The time for a review is over."
+msgstr "Время для отзыва истекло."
+
+msgid "The vacancy is closed."
+msgstr "Вакансия закрыта."
+
+msgid "This action is not available now."
+msgstr "Это действие сейчас недоступно."
+
+msgid "This is not your task."
+msgstr "Это не ваш заказ."
+
+msgid "This is not your vacancy."
+msgstr "Это не ваша вакансия."
+
+msgid "This request is already decided."
+msgstr "По этой заявке уже есть решение."
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "Too many photos."
+msgstr "Слишком много фото."
+
+msgid "Too many wrong codes. Please contact support."
+msgstr "Слишком много неверных кодов. Обратитесь в поддержку."
+
+msgid "Urgent"
+msgstr "Срочно"
+
+msgid "Urgent task: %(category)s"
+msgstr "Срочный заказ: %(category)s"
+
+msgid "Vacancy"
+msgstr "Вакансия"
+
+msgid "Verified"
+msgstr "Проверен"
+
+msgid "Write a message or attach a photo."
+msgstr "Напишите сообщение или прикрепите фото."
+
+msgid "Wrong delivery code."
+msgstr "Неверный код вручения."
+
+msgid "Wrong or expired code."
+msgstr "Неверный или просроченный код."
+
+msgid "Wrong pickup code."
+msgstr "Неверный код получения."
+
+msgid "You are invited: %(title)s"
+msgstr "Вас пригласили: %(title)s"
+
+msgid "You are not the courier of this delivery."
+msgstr "Вы не курьер этой доставки."
+
+msgid "You can choose up to %(max)s categories."
+msgstr "Можно выбрать не больше %(max)s категорий."
+
+msgid "You can't apply to your own vacancy."
+msgstr "Нельзя откликнуться на свою вакансию."
+
+msgid "You can't complain about yourself."
+msgstr "Нельзя пожаловаться на себя."
+
+msgid "You can't respond to your own task."
+msgstr "Нельзя откликнуться на свой заказ."
+
+msgid "You have already applied."
+msgstr "Вы уже откликнулись."
+
+msgid "You have already left a review."
+msgstr "Вы уже оставили отзыв."
+
+msgid "You have already responded to this task."
+msgstr "Вы уже откликнулись на этот заказ."
+
+msgid "You haven't sent documents yet."
+msgstr "Вы ещё не отправили документы."
+
+msgid "You were selected"
+msgstr "Вас выбрали"
+
+msgid "Your Sarkor code: %(code)s"
+msgstr "Ваш код Саркор: %(code)s"
+
+msgid "Your account is blocked."
+msgstr "Ваш аккаунт заблокирован."
+
+msgid "Your documents are already being checked."
+msgstr "Ваши документы уже на проверке."
+
+msgid "Your identity is already verified."
+msgstr "Ваша личность уже подтверждена."
+
+msgid "Your identity is verified"
+msgstr "Ваша личность подтверждена"

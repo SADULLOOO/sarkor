@@ -1,0 +1,317 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: tg\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%(name)s offers %(price)s somoni"
+msgstr "%(name)s %(price)s сомонӣ пешниҳод мекунад"
+
+msgid "Accepted"
+msgstr "Қабул шуд"
+
+msgid "Access is denied. Please contact support."
+msgstr "Дастрасӣ манъ аст. Ба дастгирӣ муроҷиат кунед."
+
+msgid "Active"
+msgstr "Фаъол"
+
+msgid "Application not found."
+msgstr "Дархост ёфт нашуд."
+
+msgid "Approved"
+msgstr "Тасдиқ шуд"
+
+msgid "Bad work"
+msgstr "Кори бад"
+
+msgid "Budget must be greater than zero."
+msgstr "Буҷет бояд аз сифр зиёд бошад."
+
+msgid "Cancelled"
+msgstr "Бекор шуд"
+
+msgid "Caution"
+msgstr "Эҳтиёт"
+
+msgid "Choose date and time."
+msgstr "Сана ва вақтро интихоб кунед."
+
+msgid "Choose invited or rejected."
+msgstr "«Даъват» ё «рад»-ро интихоб кунед."
+
+msgid "Choose who or what you complain about."
+msgstr "Нишон диҳед, ки аз кӣ ё аз чӣ шикоят мекунед."
+
+msgid "Closed"
+msgstr "Пӯшида"
+
+msgid "Completed"
+msgstr "Иҷро шуд"
+
+msgid "Confirmed"
+msgstr "Тасдиқ шуд"
+
+msgid "Courier picked up the cargo"
+msgstr "Курйер борро гирифт"
+
+msgid "Date and time"
+msgstr "Сана ва вақт"
+
+msgid "Date must be in the future."
+msgstr "Сана бояд дар оянда бошад."
+
+msgid "Deadline must be in the future."
+msgstr "Мӯҳлат бояд дар оянда бошад."
+
+msgid "Deliveries are started and finished with pickup and handover codes."
+msgstr "Расонидан бо рамзҳои гирифтан ва супоридан оғоз ва анҷом меёбад."
+
+msgid "Delivery"
+msgstr "Расонидан"
+
+msgid "Delivery handed over"
+msgstr "Бор супорида шуд"
+
+msgid "Delivery status"
+msgstr "Ҳолати расонидан"
+
+msgid "Did not come"
+msgstr "Наомад"
+
+msgid "Documents were rejected"
+msgstr "Ҳуҷҷатҳо рад карда шуданд"
+
+msgid "Enter a valid phone number: +992XXXXXXXXX"
+msgstr "Рақамро дар шакли +992XXXXXXXXX ворид кунед"
+
+msgid "Executor selected"
+msgstr "Иҷрокунанда интихоб шуд"
+
+msgid "Fake task or vacancy"
+msgstr "Фармоиш ё ҷои кори қалбакӣ"
+
+msgid "Fraud or prepayment request"
+msgstr "Қаллобӣ ё талаби пешпардохт"
+
+msgid "Full day"
+msgstr "Рӯзи пурра"
+
+msgid "Image is too large, max %(size)s MB."
+msgstr "Акс хеле калон аст, ҳадди аксар %(size)s МБ."
+
+msgid "In progress"
+msgstr "Дар иҷро"
+
+msgid "Invalid or expired token."
+msgstr "Токен нодуруст ё мӯҳлаташ гузаштааст."
+
+msgid "Invited"
+msgstr "Даъват шуд"
+
+msgid "Looking for executor"
+msgstr "Ҷустуҷӯи иҷрокунанда"
+
+msgid "Max %(max)s photos."
+msgstr "На зиёда аз %(max)s акс."
+
+msgid "New"
+msgstr "Нав"
+
+msgid "New application: %(title)s"
+msgstr "Дархости нав: %(title)s"
+
+msgid "New message"
+msgstr "Паёми нав"
+
+msgid "New message from %(name)s"
+msgstr "Паёми нав аз %(name)s"
+
+msgid "New response"
+msgstr "Ҷавоби нав"
+
+msgid "New response to your task"
+msgstr "Ба фармоиши шумо ҷавоби нав омад"
+
+msgid "New urgent task"
+msgstr "Фармоиши фаврии нав"
+
+msgid "Newbie"
+msgstr "Навкор"
+
+msgid "One-off"
+msgstr "Яккарата"
+
+msgid "Only customers can do this."
+msgstr "Ин танҳо барои фармоишгарон аст."
+
+msgid "Only executors can do this."
+msgstr "Ин танҳо барои иҷрокунандагон аст."
+
+msgid "Only verified couriers can take valuable cargo."
+msgstr "Бори қиматбаҳоро танҳо курйерҳои тасдиқшуда гирифта метавонанд."
+
+msgid "Only verified executors can respond to this task."
+msgstr "Ба ин фармоиш танҳо иҷрокунандагони тасдиқшуда ҷавоб дода метавонанд."
+
+msgid "Other"
+msgstr "Дигар"
+
+msgid "Part time"
+msgstr "Нимрӯза"
+
+msgid "Passport check"
+msgstr "Санҷиши шиноснома"
+
+msgid "Pending"
+msgstr "Дар санҷиш"
+
+msgid "Please check the entered data."
+msgstr "Маълумоти воридшударо санҷед."
+
+msgid "Profile filled"
+msgstr "Профил пур шудааст"
+
+msgid "Prohibited content"
+msgstr "Мундариҷаи манъшуда"
+
+msgid "Rejected"
+msgstr "Рад шуд"
+
+msgid "Reliable"
+msgstr "Боэътимод"
+
+msgid "Response not found."
+msgstr "Ҷавоб ёфт нашуд."
+
+msgid "Rude behaviour"
+msgstr "Рафтори дағал"
+
+msgid "Sarkor: a courier is on the way. Code for the courier: %(code)s. Status: %(url)s"
+msgstr "Саркор: курйер дар роҳ аст. Рамз барои курйер: %(code)s. Ҳолат: %(url)s"
+
+msgid "Sarkor: delivery #%(id)s is late. We are checking it."
+msgstr "Саркор: расонидани #%(id)s дер шуд. Мо месанҷем."
+
+msgid "Shifts"
+msgstr "Басменӣ"
+
+msgid "Tell the user why the documents were rejected."
+msgstr "Сабаби радро нависед."
+
+msgid "The code has been sent."
+msgstr "Рамз фиристода шуд."
+
+msgid "The customer chose you for task #%(id)s"
+msgstr "Фармоишгар шуморо барои фармоиши #%(id)s интихоб кард"
+
+msgid "The employer declined: %(title)s"
+msgstr "Корфармо рад кард: %(title)s"
+
+msgid "The task already has enough responses."
+msgstr "Ба фармоиш аллакай ҷавобҳо кофӣ ҳастанд."
+
+msgid "The task can't be changed after an executor is selected."
+msgstr "Пас аз интихоби иҷрокунанда фармоишро тағйир додан мумкин нест."
+
+msgid "The task is not accepting responses."
+msgstr "Фармоиш ҷавоб қабул намекунад."
+
+msgid "The time for a review is over."
+msgstr "Вақти фикру мулоҳиза гузашт."
+
+msgid "The vacancy is closed."
+msgstr "Ҷои корӣ пӯшида аст."
+
+msgid "This action is not available now."
+msgstr "Ин амал ҳоло дастрас нест."
+
+msgid "This is not your task."
+msgstr "Ин фармоиши шумо нест."
+
+msgid "This is not your vacancy."
+msgstr "Ин ҷои кории шумо нест."
+
+msgid "This request is already decided."
+msgstr "Аз рӯи ин дархост аллакай қарор қабул шудааст."
+
+msgid "Today"
+msgstr "Имрӯз"
+
+msgid "Too many photos."
+msgstr "Аксҳо хеле зиёданд."
+
+msgid "Too many wrong codes. Please contact support."
+msgstr "Рамзҳои нодуруст хеле зиёданд. Ба дастгирӣ муроҷиат кунед."
+
+msgid "Urgent"
+msgstr "Фаврӣ"
+
+msgid "Urgent task: %(category)s"
+msgstr "Фармоиши фаврӣ: %(category)s"
+
+msgid "Vacancy"
+msgstr "Ҷои корӣ"
+
+msgid "Verified"
+msgstr "Тасдиқшуда"
+
+msgid "Write a message or attach a photo."
+msgstr "Паём нависед ё акс замима кунед."
+
+msgid "Wrong delivery code."
+msgstr "Рамзи супоридан нодуруст аст."
+
+msgid "Wrong or expired code."
+msgstr "Рамз нодуруст ё мӯҳлаташ гузаштааст."
+
+msgid "Wrong pickup code."
+msgstr "Рамзи гирифтан нодуруст аст."
+
+msgid "You are invited: %(title)s"
+msgstr "Шуморо даъват карданд: %(title)s"
+
+msgid "You are not the courier of this delivery."
+msgstr "Шумо курйери ин расонидан нестед."
+
+msgid "You can choose up to %(max)s categories."
+msgstr "На зиёда аз %(max)s категорияро интихоб кардан мумкин аст."
+
+msgid "You can't apply to your own vacancy."
+msgstr "Ба ҷои кории худ дархост додан мумкин нест."
+
+msgid "You can't complain about yourself."
+msgstr "Аз худ шикоят кардан мумкин нест."
+
+msgid "You can't respond to your own task."
+msgstr "Ба фармоиши худ ҷавоб додан мумкин нест."
+
+msgid "You have already applied."
+msgstr "Шумо аллакай дархост додаед."
+
+msgid "You have already left a review."
+msgstr "Шумо аллакай фикр гузоштаед."
+
+msgid "You have already responded to this task."
+msgstr "Шумо аллакай ба ин фармоиш ҷавоб додаед."
+
+msgid "You haven't sent documents yet."
+msgstr "Шумо ҳанӯз ҳуҷҷат нафиристодаед."
+
+msgid "You were selected"
+msgstr "Шуморо интихоб карданд"
+
+msgid "Your Sarkor code: %(code)s"
+msgstr "Рамзи Саркори шумо: %(code)s"
+
+msgid "Your account is blocked."
+msgstr "Ҳисоби шумо баста шудааст."
+
+msgid "Your documents are already being checked."
+msgstr "Ҳуҷҷатҳои шумо аллакай дар санҷиш ҳастанд."
+
+msgid "Your identity is already verified."
+msgstr "Шахсияти шумо аллакай тасдиқ шудааст."
+
+msgid "Your identity is verified"
+msgstr "Шахсияти шумо тасдиқ шуд"
