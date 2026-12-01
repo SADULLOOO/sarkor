@@ -100,7 +100,6 @@ class PortfolioPhoto(models.Model):
 
 
 def passport_upload_to(instance, filename):
-    # Random name, the original one can contain the person's name.
     extension = filename.rsplit(".", 1)[-1].lower()
     return f"passports/{instance.user_id}/{uuid.uuid4().hex}.{extension}"
 
