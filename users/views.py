@@ -18,10 +18,10 @@ from .profile import refresh_trust_level
 from .serializers import (
     AuthTokensSerializer,
     AuthUserSerializer,
-    DetailSerializer,
     ExecutorProfileSerializer,
     LogoutSerializer,
     MeSerializer,
+    OtpRequestResponseSerializer,
     OtpRequestSerializer,
     OtpVerifySerializer,
     PortfolioPhotoSerializer,
@@ -42,18 +42,23 @@ class OtpRequestView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
-    @extend_schema(request=OtpRequestSerializer, responses={200: DetailSerializer})
+    @extend_schema(request=OtpRequestSerializer, responses={200: OtpRequestResponseSerializer})
     def post(self, request):
         serializer = OtpRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         _check_blacklist(request, serializer.validated_data["phone"])
 
         try:
-            services.request_otp(serializer.validated_data["phone"], language=request.LANGUAGE_CODE)
+            debug_code = services.request_otp(
+                serializer.validated_data["phone"], language=request.LANGUAGE_CODE
+            )
         except services.OtpRateLimitError as exc:
             raise Throttled(wait=exc.retry_after) from exc
 
-        return Response({"detail": _("The code has been sent.")})
+        response_data = {"detail": _("The code has been sent.")}
+        if debug_code is not None:
+            response_data["debug_code"] = debug_code
+        return Response(response_data)
 
 
 class OtpVerifyView(APIView):
