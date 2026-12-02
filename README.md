@@ -35,7 +35,7 @@ python manage.py runserver
 - Документация API: http://127.0.0.1:8000/api/docs/
 - Админка: http://127.0.0.1:8000/admin/
 
-SMS-коды при разработке не отправляются, а печатаются в терминал (`SMS_PROVIDER=core.sms.ConsoleSmsProvider`).
+SMS-коды при разработке не отправляются, а печатаются в терминал и возвращаются в поле `debug_code` ответа `POST /api/v1/auth/otp/request` (`SMS_PROVIDER=core.sms.ConsoleSmsProvider`).
 
 Если на компьютере не запущен Celery worker, поставьте в `.env` `CELERY_TASK_ALWAYS_EAGER=True` — фоновые задачи будут выполняться сразу.
 

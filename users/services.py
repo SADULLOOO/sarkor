@@ -8,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from core.exceptions import WrongStatus
 from core.models import AuditLog
-from core.sms import get_sms_provider
+from core.sms import ConsoleSmsProvider, get_sms_provider
 from notifications import events
 
 from .models import User, Verification
@@ -52,7 +52,7 @@ def generate_otp() -> str:
     return f"{secrets.randbelow(10**OTP_LENGTH):0{OTP_LENGTH}d}"
 
 
-def request_otp(phone: str, language: str = "ru") -> None:
+def request_otp(phone: str, language: str = "ru") -> str | None:
     requests_key = _requests_key(phone)
     cache.add(requests_key, 0, OTP_REQUEST_WINDOW)
     if cache.incr(requests_key) > OTP_REQUEST_LIMIT:
@@ -63,7 +63,11 @@ def request_otp(phone: str, language: str = "ru") -> None:
 
     with translation.override(language):
         message = _("Your Sarkor code: %(code)s") % {"code": code}
-    get_sms_provider().send(phone, message)
+    provider = get_sms_provider()
+    provider.send(phone, message)
+    if isinstance(provider, ConsoleSmsProvider):
+        return provider.get_debug_code(code)
+    return None
 
 
 def verify_otp(phone: str, code: str) -> tuple[User, bool]:

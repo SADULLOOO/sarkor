@@ -3,12 +3,18 @@ import logging
 import pytest
 from django.core.cache import cache
 
+from core.sms import SmsProvider
 from users.services import OTP_REQUEST_LIMIT, generate_otp
 
 pytestmark = pytest.mark.django_db
 
 URL = "/api/v1/auth/otp/request"
 PHONE = "+992901234567"
+
+
+class NoDebugSmsProvider(SmsProvider):
+    def send(self, phone: str, message: str) -> None:
+        pass
 
 
 def test_generate_otp_is_six_digits():
@@ -25,7 +31,18 @@ def test_request_sends_code(api_client, caplog):
     assert response.status_code == 200
     code = cache.get(f"otp:code:{PHONE}")
     assert code in caplog.text
-    assert "code" not in response.data
+    assert response.data["debug_code"] == code
+    assert response.data["detail"]
+
+
+def test_request_does_not_return_code_for_other_sms_providers(api_client, monkeypatch):
+    monkeypatch.setattr("users.services.get_sms_provider", NoDebugSmsProvider)
+
+    response = api_client.post(URL, {"phone": PHONE})
+
+    assert response.status_code == 200
+    assert "debug_code" not in response.data
+    assert response.data["detail"]
 
 
 @pytest.mark.parametrize("phone", ["992901234567", "+99290", "", "+992abcdefghi"])

@@ -8,6 +8,7 @@ def test_schema_is_public(api_client):
 
     assert response.status_code == 200
     assert b"/api/v1/auth/otp/request" in response.content
+    assert b"debug_code" in response.content
     assert b"/api/v1/tasks/{id}/select" in response.content
 
 

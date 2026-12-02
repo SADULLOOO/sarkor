@@ -27,6 +27,13 @@ class DetailSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
+class OtpRequestResponseSerializer(DetailSerializer):
+    debug_code = serializers.CharField(
+        required=False,
+        help_text="Present only when the console SMS provider is configured for local development.",
+    )
+
+
 class AuthUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User

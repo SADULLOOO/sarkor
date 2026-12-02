@@ -18,6 +18,9 @@ class ConsoleSmsProvider(SmsProvider):
     def send(self, phone: str, message: str) -> None:
         logger.info("SMS to %s: %s", phone, message)
 
+    def get_debug_code(self, code: str) -> str:
+        return code
+
 
 def get_sms_provider() -> SmsProvider:
     provider_class = import_string(settings.SMS_PROVIDER)
