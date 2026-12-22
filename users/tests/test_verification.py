@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib.auth.models import Group
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from conftest import client_for, make_image
+from conftest import client_for, login_staff, make_image
 from core.models import AuditLog
 from users import services
 from users.models import User, Verification
@@ -129,7 +129,7 @@ def test_caution_level_is_kept(verification, moderator, executor):
 
 
 def test_moderator_sees_passport_in_admin_and_it_is_logged(client, verification, moderator):
-    client.force_login(moderator)
+    login_staff(client, moderator)
 
     response = client.get(f"/admin/users/verification/{verification.pk}/file/passport_front/")
 
@@ -139,7 +139,7 @@ def test_moderator_sees_passport_in_admin_and_it_is_logged(client, verification,
 
 def test_regular_staff_cannot_see_passport(client, verification):
     staff = User.objects.create_user("+992904444444", is_staff=True)
-    client.force_login(staff)
+    login_staff(client, staff)
 
     response = client.get(f"/admin/users/verification/{verification.pk}/file/passport_front/")
 
@@ -147,7 +147,7 @@ def test_regular_staff_cannot_see_passport(client, verification):
 
 
 def test_admin_approve_button(client, verification, moderator, executor):
-    client.force_login(moderator)
+    login_staff(client, moderator)
 
     response = client.post(f"/admin/users/verification/{verification.pk}/change/", {"_approve": "1"})
 
@@ -157,7 +157,7 @@ def test_admin_approve_button(client, verification, moderator, executor):
 
 
 def test_admin_reject_button(client, verification, moderator):
-    client.force_login(moderator)
+    login_staff(client, moderator)
 
     client.post(
         f"/admin/users/verification/{verification.pk}/change/",

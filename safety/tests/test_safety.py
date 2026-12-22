@@ -2,7 +2,7 @@ import pytest
 from django.contrib.auth.models import Group
 from django.core.cache import cache
 
-from conftest import client_for
+from conftest import client_for, login_staff
 from safety import services
 from safety.models import BlacklistEntry, Complaint, RiskSignal
 from tasks.models import Response, Task
@@ -67,7 +67,7 @@ def test_rejected_complaint_does_not_hurt(moderator):
 
 def test_moderator_confirms_in_admin(client, moderator):
     complaint = Complaint.objects.create(author=make_user(), target_user=make_user(), reason="fraud")
-    client.force_login(moderator)
+    login_staff(client, moderator)
 
     client.post("/admin/safety/complaint/", {"action": "confirm", "_selected_action": [complaint.id]})
 

@@ -11,3 +11,5 @@ pillow==13.0.0
 python-dotenv==1.2.4
 pywebpush==2.5.0
 tzdata==2026.6
+django-otp==1.8.1
+qrcode==8.3.1

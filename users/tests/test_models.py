@@ -2,6 +2,7 @@ import pytest
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 
+from conftest import login_staff
 from users.models import User
 
 pytestmark = pytest.mark.django_db
@@ -40,8 +41,10 @@ def test_staff_groups_exist():
     assert "delete_user" in admin.permissions.values_list("codename", flat=True)
 
 
-def test_admin_can_create_user(admin_client):
-    response = admin_client.post(
+def test_admin_can_create_user(client, admin_user):
+    login_staff(client, admin_user)
+
+    response = client.post(
         "/admin/users/user/add/",
         {"phone": "+992901112233", "password1": "Very-strong-123", "password2": "Very-strong-123"},
     )
