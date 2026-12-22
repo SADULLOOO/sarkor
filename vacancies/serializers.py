@@ -2,6 +2,9 @@ from rest_framework import serializers
 
 from catalog.models import District
 from catalog.serializers import DistrictSerializer
+from chat.masking import mask_contacts
+from core.validators import MAX_ID
+from users.public import public_name
 
 from .models import Vacancy, VacancyApplication, VacancyTemplate
 
@@ -52,6 +55,21 @@ class VacancySerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"title": ["Choose a template or write the position."]})
             attrs["title"] = template.name
         return attrs
+
+    def to_representation(self, vacancy):
+        data = super().to_representation(vacancy)
+        if not self.context["request"].user.is_authenticated:
+            data["employer_name"] = public_name(vacancy.employer)
+            for field in ("title", "description", "requirements"):
+                data[field] = mask_contacts(data[field])[0]
+        return data
+
+
+class VacancyFilterSerializer(serializers.Serializer):
+    search = serializers.CharField(min_length=2, max_length=100, required=False)
+    district = serializers.IntegerField(min_value=1, max_value=MAX_ID, required=False)
+    schedule = serializers.ChoiceField(choices=Vacancy.Schedule.choices, required=False)
+    template = serializers.IntegerField(min_value=1, max_value=MAX_ID, required=False)
 
 
 class ApplicantSerializer(serializers.Serializer):

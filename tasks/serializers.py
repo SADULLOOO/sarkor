@@ -4,8 +4,10 @@ from rest_framework import serializers
 
 from catalog.models import Category, District
 from catalog.serializers import CategorySerializer, DistrictSerializer
-from core.validators import validate_image_size
+from chat.masking import mask_contacts
+from core.validators import MAX_ID, validate_image_size
 from users.models import User
+from users.public import public_name
 
 from .models import Response, Review, Task, TaskPhoto
 
@@ -19,7 +21,8 @@ class TaskPhotoSerializer(serializers.ModelSerializer):
 
 
 class TaskUserSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
+    # Guests get null.
+    id = serializers.IntegerField(allow_null=True)
     name = serializers.CharField()
     trust_level = serializers.CharField()
 
@@ -82,7 +85,24 @@ class TaskSerializer(serializers.ModelSerializer):
             }
             if task.is_participant(user):
                 data["delivery"]["to_address"] = delivery.to_address
+
+        if not user.is_authenticated:
+            self._hide_from_guest(task, data)
         return data
+
+    def _hide_from_guest(self, task, data):
+        data["customer"]["id"] = None
+        data["customer"]["name"] = public_name(task.customer)
+        data["description"] = mask_contacts(task.description)[0]
+        # The voice message can contain a phone or an address.
+        data["voice"] = None
+
+
+class TaskFilterSerializer(serializers.Serializer):
+    search = serializers.CharField(min_length=2, max_length=100, required=False)
+    category = serializers.IntegerField(min_value=1, max_value=MAX_ID, required=False)
+    district = serializers.IntegerField(min_value=1, max_value=MAX_ID, required=False)
+    type = serializers.ChoiceField(choices=Task.Type.choices, required=False)
 
 
 class TaskWriteSerializer(serializers.ModelSerializer):

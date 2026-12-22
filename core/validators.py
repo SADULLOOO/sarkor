@@ -2,6 +2,8 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
 MAX_IMAGE_SIZE_MB = 5
+# The biggest id PostgreSQL can store.
+MAX_ID = 2**63 - 1
 
 
 def validate_image_size(image):
