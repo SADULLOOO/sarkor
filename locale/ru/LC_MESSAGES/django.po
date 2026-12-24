@@ -327,3 +327,18 @@ msgstr "Этот номер уже занят."
 
 msgid "The codes have been sent to both numbers."
 msgstr "Коды отправлены на оба номера."
+
+msgid "Not enough money on the balance."
+msgstr "Недостаточно денег на балансе."
+
+msgid "Top-up"
+msgstr "Пополнение"
+
+msgid "Response fee"
+msgstr "Оплата отклика"
+
+msgid "Refund"
+msgstr "Возврат"
+
+msgid "Correction by staff"
+msgstr "Исправление сотрудником"

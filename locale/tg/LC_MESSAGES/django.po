@@ -327,3 +327,18 @@ msgstr "Ин рақам аллакай истифода мешавад."
 
 msgid "The codes have been sent to both numbers."
 msgstr "Рамзҳо ба ҳар ду рақам фиристода шуданд."
+
+msgid "Not enough money on the balance."
+msgstr "Дар тавозун маблағ кофӣ нест."
+
+msgid "Top-up"
+msgstr "Пур кардан"
+
+msgid "Response fee"
+msgstr "Пардохт барои ҷавоб"
+
+msgid "Refund"
+msgstr "Баргардонидан"
+
+msgid "Correction by staff"
+msgstr "Ислоҳ аз ҷониби корманд"
