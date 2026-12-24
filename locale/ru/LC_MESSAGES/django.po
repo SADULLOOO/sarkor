@@ -315,3 +315,15 @@ msgstr "Ваша личность уже подтверждена."
 
 msgid "Your identity is verified"
 msgstr "Ваша личность подтверждена"
+
+msgid "Sarkor: code to change your phone number: %(code)s. Don't share it with anyone."
+msgstr "Саркор: код для смены номера: %(code)s. Никому его не сообщайте."
+
+msgid "This is already your phone number."
+msgstr "Это уже ваш номер."
+
+msgid "This phone number is already used."
+msgstr "Этот номер уже занят."
+
+msgid "The codes have been sent to both numbers."
+msgstr "Коды отправлены на оба номера."

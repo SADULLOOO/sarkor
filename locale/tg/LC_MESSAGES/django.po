@@ -315,3 +315,15 @@ msgstr "Шахсияти шумо аллакай тасдиқ шудааст."
 
 msgid "Your identity is verified"
 msgstr "Шахсияти шумо тасдиқ шуд"
+
+msgid "Sarkor: code to change your phone number: %(code)s. Don't share it with anyone."
+msgstr "Саркор: рамз барои иваз кардани рақам: %(code)s. Онро ба касе нагӯед."
+
+msgid "This is already your phone number."
+msgstr "Ин аллакай рақами шумост."
+
+msgid "This phone number is already used."
+msgstr "Ин рақам аллакай истифода мешавад."
+
+msgid "The codes have been sent to both numbers."
+msgstr "Рамзҳо ба ҳар ду рақам фиристода шуданд."

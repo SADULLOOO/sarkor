@@ -11,7 +11,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from safety import services as safety
 
-from . import services
+from . import phone_change, services
 from .models import ExecutorProfile, PortfolioPhoto
 from .permissions import IsExecutor
 from .profile import refresh_trust_level
@@ -24,6 +24,9 @@ from .serializers import (
     OtpRequestResponseSerializer,
     OtpRequestSerializer,
     OtpVerifySerializer,
+    PhoneChangeConfirmSerializer,
+    PhoneChangeRequestSerializer,
+    PhoneChangeResponseSerializer,
     PortfolioPhotoSerializer,
     PublicExecutorSerializer,
     VerificationSerializer,
@@ -127,6 +130,42 @@ class MeView(generics.RetrieveUpdateAPIView):
     def perform_update(self, serializer):
         user = serializer.save()
         refresh_trust_level(user)
+
+
+class PhoneChangeRequestView(APIView):
+    @extend_schema(
+        request=PhoneChangeRequestSerializer,
+        responses=PhoneChangeResponseSerializer,
+        description="Sends one code to the current number and another one to the new number.",
+    )
+    def post(self, request):
+        serializer = PhoneChangeRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        new_phone = serializer.validated_data["new_phone"]
+        _check_blacklist(request, new_phone)
+
+        try:
+            debug_codes = phone_change.request_phone_change(request.user, new_phone)
+        except services.OtpRateLimitError as exc:
+            raise Throttled(wait=exc.retry_after) from exc
+
+        response_data = {"detail": _("The codes have been sent to both numbers.")}
+        if debug_codes is not None:
+            response_data.update(debug_codes)
+        return Response(response_data)
+
+
+class PhoneChangeConfirmView(APIView):
+    @extend_schema(request=PhoneChangeConfirmSerializer, responses=MeSerializer)
+    def post(self, request):
+        serializer = PhoneChangeConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            user = phone_change.confirm_phone_change(request.user, **serializer.validated_data)
+        except services.OtpRateLimitError as exc:
+            raise Throttled(wait=exc.retry_after) from exc
+        return Response(MeSerializer(user, context={"request": request}).data)
 
 
 class MyExecutorProfileView(generics.RetrieveUpdateAPIView):
