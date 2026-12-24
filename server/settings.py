@@ -5,6 +5,8 @@ from pathlib import Path
 from celery.schedules import crontab
 from dotenv import load_dotenv
 
+from .sentry import setup_sentry
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
@@ -179,6 +181,10 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
 VAPID_ADMIN_EMAIL = os.getenv("VAPID_ADMIN_EMAIL", "admin@example.com")
+
+SENTRY_DSN = os.getenv("SENTRY_DSN", "")
+if SENTRY_DSN:
+    setup_sentry(SENTRY_DSN, environment=os.getenv("SENTRY_ENVIRONMENT", "production"))
 
 LOGGING = {
     "version": 1,
