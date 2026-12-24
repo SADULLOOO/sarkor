@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sarkor
+          POSTGRES_USER: sarkor
+          POSTGRES_PASSWORD: sarkor
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sarkor"
+          --health-interval 5s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+
+    env:
+      SECRET_KEY: only-for-ci-tests-not-used-anywhere-else
+      DB_NAME: sarkor
+      DB_USER: sarkor
+      DB_PASSWORD: sarkor
+      DB_HOST: localhost
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t sarkor .
+      # pytest hides packages missing from requirements.txt, so check the real image.
+      - run: docker run --rm sarkor python -c "import kombu.transport.redis"
