@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "notifications",
     "vacancies",
     "safety",
+    "wallet",
 ]
 
 MIDDLEWARE = [
