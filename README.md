@@ -90,6 +90,30 @@ docker compose exec web python manage.py createsuperuser
 
 То же можно запустить вручную: `python manage.py check_delivery_deadlines`, `python manage.py close_stale_tasks`.
 
+## Резервные копии
+
+Контейнер `backup` раз в день сохраняет базу в папку `backups/`, пробует восстановить копию во временную базу и только после этого удаляет копии старше 14 дней.
+
+Сделать копию сейчас:
+
+```bash
+docker compose exec backup sh /scripts/backup.sh
+```
+
+Восстановить базу. **Текущие данные заменятся данными из копии**, поэтому сначала сделайте свежую копию:
+
+```bash
+docker compose stop web worker beat
+docker compose exec backup sh /scripts/restore.sh имя_файла.dump
+docker compose start web worker beat
+```
+
+Важно:
+
+- В копии есть телефоны людей. Никому не пересылайте эти файлы и не добавляйте в git.
+- Копии лежат на том же сервере. Регулярно переносите их в другое место: если сервер сломается, пропадут и они.
+- Фото и паспорта (`media`, `private_media`) сюда не входят, это отдельные тома Docker.
+
 ## Переводы
 
 Тексты для пользователя лежат в `locale/ru` и `locale/tg`. После изменения `.po` файлов:
