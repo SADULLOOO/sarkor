@@ -63,6 +63,8 @@ class Task(models.Model):
         return f"#{self.pk} {self.description[:40]}"
 
     def is_participant(self, user):
+        if not user.is_authenticated:
+            return False
         return user.id in (self.customer_id, self.executor_id)
 
 

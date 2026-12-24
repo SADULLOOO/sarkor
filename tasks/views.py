@@ -6,14 +6,16 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from core.exceptions import WrongStatus
 from core.models import PlatformSettings
 from core.pagination import NewestFirstPagination
+from core.throttling import GuestBrowseThrottle
 from safety import services as safety
 from safety.models import RiskSignal
-from users.permissions import IsExecutor
+from users.permissions import IsExecutor, IsNotBlocked
 
 from . import services
 from .models import Response as TaskResponse
@@ -22,11 +24,14 @@ from .serializers import (
     ResponseSerializer,
     ReviewSerializer,
     SelectExecutorSerializer,
+    TaskFilterSerializer,
     TaskPhotoSerializer,
     TaskSerializer,
     TaskWriteSerializer,
 )
 from .tasks import WIDEN_URGENT_AFTER, broadcast_urgent_task, widen_urgent_task
+
+GUEST_ACTIONS = ("list", "retrieve")
 
 
 def tasks_with_details():
@@ -39,13 +44,15 @@ def tasks_with_details():
 
 @extend_schema_view(
     list=extend_schema(
-        description="Feed of open tasks of other customers.",
+        description="Feed of open tasks of other customers. Works without login.",
         parameters=[
-            OpenApiParameter("category", OpenApiTypes.INT),
+            OpenApiParameter("search", OpenApiTypes.STR, description="2-100 characters, ru or tg"),
+            OpenApiParameter("category", OpenApiTypes.INT, description="Includes subcategories"),
             OpenApiParameter("district", OpenApiTypes.INT),
             OpenApiParameter("type", OpenApiTypes.STR, enum=Task.Type.values),
         ],
     ),
+    retrieve=extend_schema(description="Open tasks work without login."),
     create=extend_schema(responses={201: TaskSerializer}),
     partial_update=extend_schema(responses=TaskSerializer),
     my=extend_schema(description="Tasks where I am the customer."),
@@ -68,6 +75,16 @@ class TaskViewSet(
     pagination_class = NewestFirstPagination
     http_method_names = ["get", "post", "patch", "delete"]
 
+    def get_permissions(self):
+        if self.action in GUEST_ACTIONS:
+            return [AllowAny(), IsNotBlocked()]
+        return super().get_permissions()
+
+    def get_throttles(self):
+        if self.action in GUEST_ACTIONS:
+            return [GuestBrowseThrottle()]
+        return super().get_throttles()
+
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Task.objects.none()
@@ -76,7 +93,9 @@ class TaskViewSet(
         queryset = tasks_with_details()
 
         if self.action == "list":
-            queryset = queryset.filter(status=Task.Status.OPEN).exclude(customer=user)
+            queryset = queryset.filter(status=Task.Status.OPEN)
+            if user.is_authenticated:
+                queryset = queryset.exclude(customer=user)
             return self._apply_filters(queryset)
         if self.action == "my":
             return queryset.filter(customer=user)
@@ -84,16 +103,34 @@ class TaskViewSet(
             return queryset.filter(executor=user)
 
         # A single task: open ones are public, the rest only for participants.
+        if not user.is_authenticated:
+            return queryset.filter(status=Task.Status.OPEN)
         return queryset.filter(Q(status=Task.Status.OPEN) | Q(customer=user) | Q(executor=user))
 
     def _apply_filters(self, queryset):
-        params = self.request.query_params
-        if category := params.get("category"):
-            queryset = queryset.filter(category_id=category)
-        if district := params.get("district"):
-            queryset = queryset.filter(district_id=district)
-        if task_type := params.get("type"):
-            queryset = queryset.filter(type=task_type)
+        # Empty values (?category=) mean "no filter".
+        raw = {}
+        for key, value in self.request.query_params.items():
+            if value:
+                raw[key] = value
+        serializer = TaskFilterSerializer(data=raw)
+        serializer.is_valid(raise_exception=True)
+        filters = serializer.validated_data
+
+        if "category" in filters:
+            category = filters["category"]
+            queryset = queryset.filter(Q(category_id=category) | Q(category__parent_id=category))
+        if "district" in filters:
+            queryset = queryset.filter(district_id=filters["district"])
+        if "type" in filters:
+            queryset = queryset.filter(type=filters["type"])
+        if "search" in filters:
+            text = filters["search"]
+            queryset = queryset.filter(
+                Q(description__icontains=text)
+                | Q(category__name_ru__icontains=text)
+                | Q(category__name_tg__icontains=text)
+            )
         return queryset
 
     def get_serializer_class(self):

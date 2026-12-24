@@ -31,6 +31,8 @@ def messages_url(conversation):
     "text",
     [
         "call me +992 90 123 45 67",
+        "call me 90.123.45.67",
+        "on 25.12.2026 call 901234567",
         "my card 4444 5555 6666 7777",
         "write to t.me/somebody",
         "see https://example.com/page",
@@ -49,6 +51,13 @@ def test_normal_text_is_not_masked():
 
     assert not was_masked
     assert masked == "I can come at 5, the price is 150"
+
+
+@pytest.mark.parametrize(
+    "text", ["on 2026-12-25 18:00", "on 25.12.2026 18:00", "from 25.12.2026 to 30.12.2026", "09.00 18.00"]
+)
+def test_dates_and_hours_are_not_masked(text):
+    assert mask_contacts(text) == (text, False)
 
 
 def test_start_conversation_is_idempotent(task_response):
