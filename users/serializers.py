@@ -34,6 +34,20 @@ class OtpRequestResponseSerializer(DetailSerializer):
     )
 
 
+class PhoneChangeRequestSerializer(serializers.Serializer):
+    new_phone = serializers.CharField(validators=[phone_validator])
+
+
+class PhoneChangeResponseSerializer(DetailSerializer):
+    debug_old_code = serializers.CharField(required=False, help_text="Only with the console SMS provider.")
+    debug_new_code = serializers.CharField(required=False, help_text="Only with the console SMS provider.")
+
+
+class PhoneChangeConfirmSerializer(serializers.Serializer):
+    old_code = serializers.RegexField(r"^\d{6}$")
+    new_code = serializers.RegexField(r"^\d{6}$")
+
+
 class AuthUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
