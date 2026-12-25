@@ -1,6 +1,7 @@
 import json
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 from django.conf import settings
@@ -15,8 +16,14 @@ logger = logging.getLogger(__name__)
 API_URL = "https://api.deepseek.com/chat/completions"
 MODEL = "deepseek-flash"
 MAX_SECONDS = 3
-PAUSE_AFTER_ERROR = 60
-PAUSE_KEY = "ai:pause"
+ERRORS_BEFORE_PAUSE = 3
+PAUSE_SECONDS = 60
+ERRORS_KEY = "ai:errors"
+
+# Opening a new connection takes longer than the answer itself, so keep one open.
+session = requests.Session()
+# On a bad network a request can hang longer than its own timeout, so wait for it from outside.
+executor = ThreadPoolExecutor(max_workers=4)
 
 PROMPT = """You sort orders for a service in Dushanbe where people look for workers.
 The order is written in Russian or Tajik, sometimes with mistakes or in Latin letters.
@@ -35,24 +42,36 @@ class AiError(Exception):
 
 def suggest_category(text):
     """Return (category, is_urgent). Category is None when AI can't help."""
-    if not settings.DEEPSEEK_API_KEY or cache.get(PAUSE_KEY) or not _spend_one_call():
+    if not settings.AI_API_KEY or _is_paused() or not _spend_one_call():
         return None, False
 
     categories = {}
     for category in Category.objects.filter(is_active=True):
         categories[category.slug] = category
 
+    prompt = _build_prompt(categories.values())
     try:
-        answer = _ask_deepseek(_build_prompt(categories.values()), mask_contacts(text)[0])
-    except (AiError, requests.RequestException) as exc:
+        future = executor.submit(_ask_deepseek, prompt, mask_contacts(text)[0])
+        answer = future.result(timeout=MAX_SECONDS)
+    except (AiError, TimeoutError, requests.RequestException) as exc:
         logger.warning("AI category failed: %s", type(exc).__name__)
-        # Don't make people wait while the service is down.
-        cache.set(PAUSE_KEY, True, PAUSE_AFTER_ERROR)
+        _count_error()
         return None, False
+    cache.delete(ERRORS_KEY)
 
     slug = answer.get("category")
     category = categories.get(slug) if isinstance(slug, str) else None
     return category, answer.get("urgent") is True
+
+
+def _is_paused():
+    # Don't make people wait while the service is down.
+    return cache.get(ERRORS_KEY, 0) >= ERRORS_BEFORE_PAUSE
+
+
+def _count_error():
+    cache.add(ERRORS_KEY, 0, PAUSE_SECONDS)
+    cache.incr(ERRORS_KEY)
 
 
 def _spend_one_call():
@@ -70,9 +89,9 @@ def _build_prompt(categories):
 
 def _ask_deepseek(prompt, text):
     deadline = time.monotonic() + MAX_SECONDS
-    response = requests.post(
+    response = session.post(
         API_URL,
-        headers={"Authorization": f"Bearer {settings.DEEPSEEK_API_KEY}"},
+        headers={"Authorization": f"Bearer {settings.AI_API_KEY}"},
         json={
             "model": MODEL,
             "messages": [
@@ -84,12 +103,12 @@ def _ask_deepseek(prompt, text):
             "temperature": 0,
             "max_tokens": 50,
         },
-        timeout=(1, 2),
+        timeout=MAX_SECONDS,
         stream=True,
     )
     with response:
         response.raise_for_status()
-        # A busy server sends empty lines to keep the connection, so "timeout" alone is not enough.
+        # A busy server sends empty lines for minutes, don't keep the thread busy.
         body = b""
         for chunk in response.iter_content(chunk_size=None):
             body += chunk

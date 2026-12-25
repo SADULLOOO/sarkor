@@ -32,7 +32,7 @@ class FakeResponse:
 
 @pytest.fixture
 def deepseek(settings, monkeypatch):
-    settings.DEEPSEEK_API_KEY = "secret-key"
+    settings.AI_API_KEY = "secret-key"
 
     class DeepSeek:
         answer = FakeResponse()
@@ -46,7 +46,7 @@ def deepseek(settings, monkeypatch):
 
     fake = DeepSeek()
     fake.requests = []
-    monkeypatch.setattr("ai.services.requests.post", fake.post)
+    monkeypatch.setattr("ai.services.session.post", fake.post)
     return fake
 
 
@@ -96,13 +96,13 @@ def test_slow_answer_is_dropped(auth_client, deepseek, monkeypatch):
     assert auth_client.post(URL, {"text": TEXT}).data["category"] is None
 
 
-def test_pause_after_an_error(auth_client, deepseek):
-    deepseek.answer = requests.Timeout()
+def test_pause_after_three_errors_in_a_row(auth_client, deepseek):
+    good = deepseek.answer
+    for answer in (requests.Timeout(), requests.Timeout(), good, *[requests.Timeout()] * 5):
+        deepseek.answer = answer
+        auth_client.post(URL, {"text": TEXT})
 
-    auth_client.post(URL, {"text": TEXT})
-    auth_client.post(URL, {"text": TEXT})
-
-    assert len(deepseek.requests) == 1
+    assert len(deepseek.requests) == 6
 
 
 def test_daily_limit(auth_client, deepseek, settings):
@@ -118,7 +118,7 @@ def test_daily_limit(auth_client, deepseek, settings):
 
 
 def test_works_without_a_key(auth_client, deepseek, settings):
-    settings.DEEPSEEK_API_KEY = ""
+    settings.AI_API_KEY = ""
 
     assert auth_client.post(URL, {"text": TEXT}).data["category"] is None
     assert deepseek.requests == []

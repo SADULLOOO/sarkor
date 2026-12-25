@@ -185,7 +185,7 @@ VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
 VAPID_ADMIN_EMAIL = os.getenv("VAPID_ADMIN_EMAIL", "admin@example.com")
 
 # Empty key: people choose the category themselves.
-DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+AI_API_KEY = os.getenv("AI_API_KEY", "")
 AI_DAILY_LIMIT = int(os.getenv("AI_DAILY_LIMIT", "1000"))
 
 SENTRY_DSN = os.getenv("SENTRY_DSN", "")
