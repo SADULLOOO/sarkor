@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="module">
+  <table>
+    <tbody>
+      {% for name, count in rows %}
+        <tr><th>{{ name }}</th><td>{{ count }}</td></tr>
+      {% empty %}
+        <tr><td>{% translate "No tasks in this period" %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
