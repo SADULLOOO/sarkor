@@ -68,6 +68,15 @@ class Task(models.Model):
         return user.id in (self.customer_id, self.executor_id)
 
 
+class TaskStatistics(Task):
+    """Gives the statistics page a place in the admin menu."""
+
+    class Meta:
+        proxy = True
+        verbose_name = _("statistics")
+        verbose_name_plural = _("statistics")
+
+
 class TaskPhoto(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="photos")
     image = models.ImageField(upload_to="tasks/photos/")
