@@ -327,3 +327,57 @@ msgstr "Этот номер уже занят."
 
 msgid "The codes have been sent to both numbers."
 msgstr "Коды отправлены на оба номера."
+
+msgid "statistics"
+msgstr "статистика"
+
+msgid "problem report"
+msgstr "сообщение о проблеме"
+
+msgid "problem reports"
+msgstr "сообщения о проблемах"
+
+msgid "Screenshot"
+msgstr "Скриншот"
+
+msgid "days"
+msgstr "дней"
+
+msgid "New users"
+msgstr "Новые пользователи"
+
+msgid "New executors"
+msgstr "Новые исполнители"
+
+msgid "Tasks"
+msgstr "Заказы"
+
+msgid "Completed tasks"
+msgstr "Выполненные заказы"
+
+msgid "Cancelled tasks"
+msgstr "Отменённые заказы"
+
+msgid "Tasks without responses"
+msgstr "Заказы без откликов"
+
+msgid "Usual time to the first response, minutes"
+msgstr "Обычное время до первого отклика, минут"
+
+msgid "The same for urgent tasks"
+msgstr "То же для срочных заказов"
+
+msgid "Deliveries"
+msgstr "Доставки"
+
+msgid "Vacancies"
+msgstr "Вакансии"
+
+msgid "Tasks by category"
+msgstr "Заказы по категориям"
+
+msgid "Tasks by district"
+msgstr "Заказы по районам"
+
+msgid "No tasks in this period"
+msgstr "За этот период заказов нет"

@@ -149,6 +149,7 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "tracking": "30/min",
+        "problem_report": "10/hour",
         "guest_browse": os.getenv("GUEST_BROWSE_RATE", "300/min"),
     },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
