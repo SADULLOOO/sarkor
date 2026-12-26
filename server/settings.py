@@ -164,7 +164,7 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Sarkor API",
     "DESCRIPTION": "Sarkor backend API. Errors always come as {code, message, fields}.",
-    "VERSION": "1.0.0",
+    "VERSION": "2.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": r"/api/v1",
