@@ -2,6 +2,7 @@ from decimal import Decimal
 
 import pytest
 
+from conftest import login_staff
 from core.models import PlatformSettings
 
 pytestmark = pytest.mark.django_db
@@ -23,8 +24,10 @@ def test_always_one_row():
     assert PlatformSettings.load().max_responses_per_task == 10
 
 
-def test_admin_list_redirects_to_edit_page(admin_client):
-    response = admin_client.get("/admin/core/platformsettings/")
+def test_admin_list_redirects_to_edit_page(client, admin_user):
+    login_staff(client, admin_user)
+
+    response = client.get("/admin/core/platformsettings/")
 
     assert response.status_code == 302
     assert response.url.endswith("/admin/core/platformsettings/1/change/")

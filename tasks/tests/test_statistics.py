@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group
 from django.utils import timezone
 
 from catalog.models import Category
+from conftest import login_staff
 from tasks.models import Response, Task
 from tasks.statistics import collect_statistics
 
@@ -69,10 +70,11 @@ def test_old_data_is_not_counted():
 
 
 @pytest.mark.parametrize("query", ["", "?days=7", "?days=90", "?days=abc", "?days=99999999999"])
-def test_page_opens(admin_client, query):
+def test_page_opens(client, admin_user, query):
+    login_staff(client, admin_user)
     make_task()
 
-    response = admin_client.get(URL + query)
+    response = client.get(URL + query)
 
     assert response.status_code == 200
     assert "Заказы по районам" in response.content.decode()
@@ -82,5 +84,5 @@ def test_page_is_for_admins_only(client):
     for group, status in (("Moderator", 403), ("Admin", 200)):
         user = make_user(is_staff=True)
         user.groups.add(Group.objects.get(name=group))
-        client.force_login(user)
+        login_staff(client, user)
         assert client.get(URL).status_code == status
