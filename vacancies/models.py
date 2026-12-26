@@ -43,6 +43,8 @@ class Vacancy(models.Model):
     requirements = models.TextField(max_length=2000, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
     expires_at = models.DateTimeField(default=default_expires_at)
+    text_checked_at = models.DateTimeField(null=True, blank=True, editable=False)
+    removed_at = models.DateTimeField(null=True, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

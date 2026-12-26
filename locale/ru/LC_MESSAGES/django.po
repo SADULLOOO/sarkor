@@ -381,3 +381,24 @@ msgstr "Заказы по районам"
 
 msgid "No tasks in this period"
 msgstr "За этот период заказов нет"
+
+msgid "This vacancy was removed by a moderator."
+msgstr "Эту вакансию удалил модератор."
+
+msgid "A moderator removed your post"
+msgstr "Модератор удалил ваше объявление"
+
+msgid "It breaks the rules of the site: %(title)s"
+msgstr "Оно нарушает правила сайта: %(title)s"
+
+msgid "Moderator decision"
+msgstr "Решение модератора"
+
+msgid "Remove the task or vacancy from the site"
+msgstr "Убрать заказ или вакансию с сайта"
+
+msgid "Removed: %(count)s"
+msgstr "Убрано: %(count)s"
+
+msgid "Text"
+msgstr "Текст"

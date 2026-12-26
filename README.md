@@ -17,7 +17,7 @@
 | `notifications` | Уведомления в приложении, Web Push, SMS «вас выбрали» |
 | `vacancies` | Вакансии, шаблоны должностей, отклики, приглашения |
 | `safety` | Жалобы, чёрный список, сигналы риска |
-| `ai` | Подсказка категории по тексту заказа (DeepSeek) |
+| `ai` | Подсказка категории и поиск запрещённого в тексте (DeepSeek) |
 
 ## Запуск на своём компьютере
 
@@ -90,9 +90,10 @@ docker compose exec web python manage.py createsuperuser
 | Задача | Когда |
 | --- | --- |
 | Проверка сроков доставки | Каждые 5 минут |
+| Проверка новых текстов на запрещённое | Каждые 5 минут |
 | Закрытие заказов без отзывов (14 дней) | Каждую ночь в 03:00 |
 
-То же можно запустить вручную: `python manage.py check_delivery_deadlines`, `python manage.py close_stale_tasks`.
+То же можно запустить вручную: `python manage.py check_delivery_deadlines`, `python manage.py check_texts`, `python manage.py close_stale_tasks`.
 
 ## Резервные копии
 

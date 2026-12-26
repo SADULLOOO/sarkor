@@ -13,7 +13,7 @@ TEXT = "Течёт кран на кухне, нужно срочно"
 
 class FakeResponse:
     def __init__(self, content='{"category": "plumbing", "urgent": true}', status=200):
-        self.status = status
+        self.status_code = status
         self.chunks = [json.dumps({"choices": [{"message": {"content": content}}]}).encode()]
 
     def __enter__(self):
@@ -21,10 +21,6 @@ class FakeResponse:
 
     def __exit__(self, *args):
         pass
-
-    def raise_for_status(self):
-        if self.status != 200:
-            raise requests.HTTPError
 
     def iter_content(self, chunk_size):
         return iter(self.chunks)
@@ -46,7 +42,7 @@ def deepseek(settings, monkeypatch):
 
     fake = DeepSeek()
     fake.requests = []
-    monkeypatch.setattr("ai.services.session.post", fake.post)
+    monkeypatch.setattr("ai.client.session.post", fake.post)
     return fake
 
 
@@ -72,6 +68,7 @@ def test_contacts_are_not_sent(auth_client, deepseek):
     "answer",
     [
         FakeResponse(status=402),
+        FakeResponse(status=400, content=""),
         FakeResponse(content="   "),
         FakeResponse(content="[]"),
         FakeResponse(content='{"category": "hacking", "urgent": "yes"}'),
@@ -91,7 +88,7 @@ def test_bad_answers_do_not_break_the_page(auth_client, deepseek, answer):
 
 
 def test_slow_answer_is_dropped(auth_client, deepseek, monkeypatch):
-    monkeypatch.setattr(services, "MAX_SECONDS", -1)
+    monkeypatch.setattr(services, "CATEGORY_SECONDS", -1)
 
     assert auth_client.post(URL, {"text": TEXT}).data["category"] is None
 
@@ -127,3 +124,21 @@ def test_works_without_a_key(auth_client, deepseek, settings):
 def test_needs_login_and_text(api_client, auth_client):
     assert api_client.post(URL, {"text": TEXT}).status_code == 401
     assert auth_client.post(URL, {"text": "a"}).status_code == 400
+
+
+@pytest.mark.parametrize(
+    "answer, reason",
+    [
+        (FakeResponse(content='{"prohibited": false, "reason": null}'), ""),
+        (FakeResponse(content='{"prohibited": true, "reason": "drugs"}'), "drugs"),
+        (FakeResponse(content='{"prohibited": true, "reason": "something"}'), "unclear"),
+        (FakeResponse(content="  "), "unclear"),
+        (FakeResponse(status=400), "unclear"),
+        (FakeResponse(status=500), None),
+        (requests.Timeout(), None),
+    ],
+)
+def test_find_prohibited(deepseek, answer, reason):
+    deepseek.answer = answer
+
+    assert services.find_prohibited("Some text") == reason

@@ -120,7 +120,7 @@ class VacancyViewSet(
     def perform_update(self, serializer):
         if serializer.instance.status != Vacancy.Status.ACTIVE:
             raise WrongStatus
-        serializer.save()
+        serializer.save(text_checked_at=None)
 
     @action(detail=False)
     def my(self, request):

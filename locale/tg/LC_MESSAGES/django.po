@@ -327,3 +327,15 @@ msgstr "Ин рақам аллакай истифода мешавад."
 
 msgid "The codes have been sent to both numbers."
 msgstr "Рамзҳо ба ҳар ду рақам фиристода шуданд."
+
+msgid "This vacancy was removed by a moderator."
+msgstr "Ин ҷои кориро модератор нест кард."
+
+msgid "A moderator removed your post"
+msgstr "Модератор эълони шуморо нест кард"
+
+msgid "It breaks the rules of the site: %(title)s"
+msgstr "Он қоидаҳои сомонаро вайрон мекунад: %(title)s"
+
+msgid "Moderator decision"
+msgstr "Қарори модератор"
