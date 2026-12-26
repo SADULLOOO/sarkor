@@ -1,22 +1,35 @@
-# Sarkor API: что нового для фронтенда
+# Sarkor API 2.0: всё для фронтенда
 
 **Дата:** 26 декабря 2026
 **Сервер:** https://medhub.softclub.tj, всё описанное уже работает
 **Swagger:** https://medhub.softclub.tj/api/docs/
 
-| Что | Статус |
-| --- | --- |
-| Заказы и вакансии без входа | ✅ на сервере |
-| Поиск и новые правила фильтров | ✅ на сервере |
-| Смена номера телефона | ✅ на сервере |
-| Кнопка «Сообщить о проблеме» | ✅ на сервере |
-| ИИ предлагает категорию | ✅ на сервере |
-| Модератор может убрать объявление | ✅ на сервере |
-| Live-карта доставки | ✅ на сервере |
+Все адреса начинаются с `/api/v1`. Цифра `2.0` это только версия в Swagger, **адреса не изменились**.
 
-Все адреса ниже начинаются с `/api/v1`.
+## Как читать этот файл
+
+| Часть | Что внутри | Когда нужна |
+| --- | --- | --- |
+| **A. Что нового** | Разделы 1–8 | Сейчас: это нужно подключить |
+| **B. Общие правила** | Вход, токены, ошибки, списки | Один раз, перед работой |
+| **C. Сценарии** | Какие запросы идут друг за другом | Когда делаете экран |
+| **D. Все адреса API** | Полная таблица и значения полей | Как справочник |
+| **E. Нужно от вас** | 3 вопроса | Ответьте, пожалуйста |
+
+## Что подключить: список
+
+- [ ] Заказы и вакансии открываются без входа (раздел 1)
+- [ ] Поиск и фильтры (раздел 2)
+- [ ] Смена номера в профиле (раздел 3)
+- [ ] Кнопка «Сообщить о проблеме» на всех страницах (раздел 4)
+- [ ] ИИ предлагает категорию при создании заказа (раздел 5)
+- [ ] Даты в чате больше не скрываются, делать ничего не нужно (раздел 6)
+- [ ] Уведомление типа `moderation` (раздел 7)
+- [ ] Карта доставки: экран курьера и страница получателя (раздел 8)
 
 ---
+
+# A. Что нового
 
 ## 1. Гость может смотреть заказы и вакансии
 
@@ -272,7 +285,313 @@ WebSocket не нужен: телефон курьера раз в 10 секун
 
 ---
 
-## Нужно от вас
+# B. Общие правила
+
+## Вход
+
+1. `POST /auth/otp/request` с `{"phone": "+992907654321"}`. Придёт код из 6 цифр, он живёт 5 минут. Пока SMS не подключены, код есть в ответе в поле `debug_code`. Потом это поле исчезнет.
+2. `POST /auth/otp/verify` с `{"phone": "...", "code": "123456"}`. Ответ: `access`, `refresh`, `is_new`, `user`. Код 201, если человек новый, и 200, если уже был.
+3. Если `is_new` равно `true`, спросите имя и роль: `PATCH /me` с `{"name": "...", "is_executor": true}`.
+
+Не больше 3 запросов кода за 10 минут. После 5 неверных кодов номер блокируется на 15 минут. В обоих случаях придёт 429 и заголовок `Retry-After` в секундах.
+
+## Токены
+
+- В каждом запросе: `Authorization: Bearer <access>`.
+- `access` живёт **15 минут**, `refresh` живёт **30 дней**.
+- Пришёл 401: отправьте `POST /auth/refresh` с `{"refresh": "..."}` и повторите запрос.
+- **`/auth/refresh` отдаёт новую пару, старый `refresh` сразу перестаёт работать.** Сохраняйте оба токена. Если несколько запросов получили 401 одновременно, обновляйте токен один раз, а остальные пусть ждут. Иначе человека выкинет из аккаунта.
+- Выход: `POST /auth/logout` с `{"refresh": "..."}`.
+
+## Заголовки
+
+| Заголовок | Зачем |
+| --- | --- |
+| `Accept-Language: ru` или `tg` | Язык ошибок, категорий и районов |
+| `X-Device-Fingerprint` | Необязательно. Постоянный id устройства, помогает ловить мошенников. Отправляйте на `/auth/otp/request` и `/auth/otp/verify` |
+
+## Ошибки
+
+Форма всегда одна:
+
+```json
+{"code": "validation_error", "message": "Проверьте введённые данные.", "fields": {"phone": ["..."]}}
+```
+
+`message` можно сразу показать человеку. `fields` заполнено при 400: это ошибки под полями формы. Общая ошибка формы лежит в `fields.non_field_errors`.
+
+| Код | Что значит | Что делать |
+| --- | --- | --- |
+| 400 | Ошибка в данных | Показать `fields` под полями |
+| 401 | Нет токена или он устарел | Обновить токен, потом отправить на вход |
+| 403 | Нельзя этому человеку | Показать `message` |
+| 404 | Нет такого или это чужое | Страница «Не найдено» |
+| 409 | Действие уже нельзя сделать: статус изменился | Показать `message` и загрузить объект заново |
+| 429 | Слишком часто | Подождать `Retry-After` секунд |
+
+## Списки
+
+Одни списки постраничные, другие отдают **обычный массив**. Swagger в этом иногда ошибается, верьте этой таблице.
+
+| Ответ | Адреса |
+| --- | --- |
+| `{"next", "previous", "results"}` | `/tasks`, `/tasks/my`, `/tasks/assigned`, `/vacancies`, `/vacancies/my`, `/notifications`, `/executors/{id}/reviews`, `/conversations/{id}/messages` (без `after`) |
+| Массив `[...]` | `/categories`, `/districts`, `/vacancy-templates`, `/tasks/{id}/responses`, `/vacancies/{id}/applications`, `/vacancies/applications/my`, `/conversations`, `/complaints`, `/conversations/{id}/messages?after=ID` |
+
+На странице 20 записей. `page_size` можно менять, максимум 50.
+
+## Форматы
+
+- **Телефон:** `+992` и 9 цифр, без пробелов.
+- **Деньги:** строка, `"150.00"`, в сомони.
+- **Дата:** `2026-12-26T14:00:00+05:00`.
+- **Фото:** `multipart/form-data`, до 5 МБ. Файл отправляйте как `FormData` и не ставьте `Content-Type` руками.
+
+> ⚠️ **Загруженные фото пока не открываются на сервере: ссылка отвечает 404.** Это ошибка backend, не ваша. Загружать фото можно, ссылка в ответе правильная. Пока показывайте заглушку.
+
+---
+
+# C. Сценарии
+
+## Обычный или срочный заказ
+
+| Шаг | Кто | Запрос | Статус заказа |
+| --- | --- | --- | --- |
+| 1 | Заказчик | `POST /ai/classify`, предложить категорию | |
+| 2 | Заказчик | `POST /tasks` | `open` |
+| 3 | Заказчик | `POST /tasks/{id}/photos`, по одному фото, до 5 | `open` |
+| 4 | Исполнитель | `POST /tasks/{id}/responses` с ценой | `open` |
+| 5 | Заказчик | `GET /tasks/{id}/responses`, выбрать, `POST /tasks/{id}/select` | `assigned` |
+| 6 | Исполнитель | `POST /tasks/{id}/start` | `in_progress` |
+| 7 | Любой из двоих | `POST /tasks/{id}/complete` | `completed` |
+| 8 | Оба | `POST /tasks/{id}/reviews` | `closed`, когда оставили оба |
+
+- **Тип заказа не отправляется:** `timing: "urgent"` делает его срочным, `today` и `scheduled` обычным. Для `scheduled` обязательно поле `scheduled_at` в будущем.
+- **В `select` отправляется id отклика**, а не человека: `{"response": 12}`.
+- **Телефоны появляются после выбора:** `customer.phone` и `executor.phone` в `GET /tasks/{id}`. До выбора этих полей нет совсем. Точный адрес видят только заказчик и выбранный исполнитель.
+- **Менять заказ** и его фото можно только в статусе `open`.
+- **Отменить:** `POST /tasks/{id}/cancel`, только в `open` и `assigned`.
+- **Исполнитель не пришёл:** `POST /tasks/{id}/no-show` в статусе `assigned`. Заказ снова станет `open`.
+- **Откликаться** может только человек с `is_executor: true`. На заказ дороже 500 сомони откликаются только `verified` и `reliable`. Максимум 15 откликов на заказ.
+- **Отзыв** можно оставить 14 дней.
+
+Числа 500, 15, 5 и 14 администратор может изменить, поэтому не пишите их в коде, а показывайте `message` из ответа.
+
+## Доставка
+
+| Шаг | Кто | Запрос | Статус |
+| --- | --- | --- | --- |
+| 1 | Отправитель | `POST /deliveries` (`multipart/form-data`) | `open` |
+| 2 | Курьер | `POST /tasks/{task_id}/responses` | `open` |
+| 3 | Отправитель | `POST /tasks/{task_id}/select` | `assigned`, получателю уходит SMS с кодом и ссылкой |
+| 4 | Курьер | `POST /deliveries/{id}/pickup`: код отправителя и фото | `in_progress` |
+| 5 | Курьер | `POST /deliveries/{id}/location` каждые 10 секунд | `in_progress` |
+| 6 | Курьер | `POST /deliveries/{id}/handover`: код получателя и фото | `completed` |
+
+- **У доставки два номера.** `task_id` нужен для адресов `/tasks/...`, `id` для `/deliveries/...`. В ленте заказов номер доставки лежит в `delivery.id`.
+- **Два кода по 4 цифры.** Код отправителя: поле `pickup_code`, его видит только отправитель. Код получателя приходит **только в SMS** и в API его нет.
+- **Для теста:** SMS пока не уходят, поэтому код получателя спросите у backend-разработчика, он виден в админке.
+- После 5 неверных кодов доставка блокируется, дальше только через поддержку (409).
+- `/tasks/{id}/start` и `/complete` для доставки не работают (409): вместо них `pickup` и `handover`.
+- Если не указать `deadline`, он будет через 3 часа.
+- Груз дороже 500 сомони могут взять только `verified` и `reliable`.
+
+## Чат
+
+1. `POST /conversations` с `{"response": 12}` для заказа или `{"application": 5}` для вакансии. Если чат уже есть, вернётся он же.
+2. `GET /conversations/{id}/messages`: история, сначала новые.
+3. Новые сообщения: `GET /conversations/{id}/messages?after=<последний id>` каждые несколько секунд. Здесь порядок обратный: сначала старые.
+4. Отправить: `POST` на тот же адрес, `text` и/или `photo`.
+5. Открыли чат: `POST /conversations/{id}/read`.
+
+Пока исполнителя не выбрали (или кандидата не пригласили), телефоны, ссылки и номера карт заменяются на `***`, а `is_masked` равно `true`. Покажите рядом подсказку, почему текст скрыт.
+
+## Исполнитель
+
+1. `PATCH /me` с `{"is_executor": true}`. Без этого профиль исполнителя отвечает 403.
+2. `PATCH /me/executor-profile`: `categories` и `districts` это массивы id. Фото отправляйте как `multipart/form-data`.
+3. `POST /me/executor-profile/portfolio`: фото работ по одному.
+4. `available_now: true`: человек получает уведомления о срочных заказах своих категорий.
+5. Проверка паспорта: `POST /me/verification`, три фото. Статус в `GET /me/verification`, а 404 значит, что документы ещё не отправляли.
+
+Насколько заполнен профиль, видно в `GET /me`: `profile_completeness.percent` и `missing`.
+
+## Вакансия
+
+| Кто | Запросы |
+| --- | --- |
+| Работодатель | `POST /vacancies` → `GET /vacancies/{id}/applications` → `PATCH /vacancies/{id}/applications/{application_id}` с `{"status": "invited"}` или `"rejected"` |
+| Кандидат | `GET /vacancies` → `POST /vacancies/{id}/apply` → `GET /vacancies/applications/my` |
+
+- Вакансия живёт 30 дней. `POST /vacancies/{id}/extend` добавляет ещё 30, `/close` закрывает.
+- Нужно указать `template` или `title`. Если есть только `template`, название возьмётся из него.
+- При создании отправляется `district_id`, а в ответе приходит объект `district`.
+
+## Уведомления
+
+`GET /notifications`. По `kind` выбирайте иконку, по `data` открывайте страницу:
+
+| `kind` | Когда | `data` |
+| --- | --- | --- |
+| `urgent_task` | Срочный заказ рядом | `task_id` |
+| `new_response` | Новый отклик | `task_id` |
+| `selected` | Вас выбрали | `task_id` |
+| `chat_message` | Новое сообщение | `conversation_id` |
+| `delivery_status` | Груз забрали, вручили, курьер пропал или стоит | `delivery_id` |
+| `verification` | Паспорт проверен | `verification_id` |
+| `vacancy` | Отклик на вакансию или ответ на него | `vacancy_id` |
+| `moderation` | Объявление убрали | пусто |
+
+`POST /notifications/read` с `{"ids": [1, 2]}` отмечает выбранные, с `{}` отмечает все.
+
+**Push в браузер пока не работает:** на сервере нет ключей, и `GET /push/public-key` отвечает пустой строкой. Если строка пустая, не подписывайте человека. Список уведомлений работает как обычно.
+
+---
+
+# D. Все адреса API
+
+**Вход:** «нет» значит, что токен не нужен. `*` отмечает обязательные поля. 📎 значит `multipart/form-data`.
+
+В трёх местах Swagger показывает 200, а на самом деле приходит 201: `POST /me/verification`, `POST /tasks/{id}/photos`, `POST /tasks/{id}/reviews`.
+
+### Вход и профиль
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `POST /auth/otp/request` | Отправить код | нет | `phone*` | 200 |
+| `POST /auth/otp/verify` | Войти | нет | `phone*`, `code*` | 200 / 201 |
+| `POST /auth/refresh` | Обновить токены | нет | `refresh*` | 200 |
+| `POST /auth/logout` | Выйти | нет | `refresh*` | 204 |
+| `GET /me` | Мой профиль | да | | 200 |
+| `PATCH /me` | Изменить имя, язык, роль | да | `name`, `language`, `is_customer`, `is_executor` | 200 |
+| `POST /me/phone/request` | Смена номера: коды | да | `new_phone*` | 200 |
+| `POST /me/phone/confirm` | Смена номера: подтвердить | да | `old_code*`, `new_code*` | 200 |
+| `GET /me/verification` | Статус проверки паспорта | да | | 200 / 404 |
+| `POST /me/verification` | Отправить паспорт | да | 📎 `passport_front*`, `passport_back*`, `selfie_with_passport*` | 201 |
+
+### Исполнитель
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `GET /me/executor-profile` | Мой профиль исполнителя | да | | 200 |
+| `PATCH /me/executor-profile` | Изменить его | да | `categories`, `districts`, `photo`, `about`, `experience_years`, `available_now` | 200 |
+| `POST /me/executor-profile/portfolio` | Добавить фото работы | да | 📎 `image*` | 201 |
+| `DELETE /me/executor-profile/portfolio/{id}` | Удалить фото | да | | 204 |
+| `GET /executors/{user_id}` | Страница исполнителя | да | | 200 |
+| `GET /executors/{user_id}/reviews` | Отзывы о нём | да | | 200 |
+
+### Справочники
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `GET /categories` | Категории | нет | | 200 |
+| `GET /districts` | Районы | нет | | 200 |
+| `GET /vacancy-templates` | Должности для вакансий | нет | | 200 |
+
+### Заказы
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `GET /tasks` | Лента открытых заказов, без своих | нет | фильтры из раздела 2 | 200 |
+| `POST /tasks` | Создать заказ | да | `category*`, `description*`, `district*`, `address`, `latitude`, `longitude`, `timing`, `scheduled_at`, `budget`, `voice` | 201 |
+| `GET /tasks/{id}` | Один заказ | нет | | 200 |
+| `PATCH /tasks/{id}` | Изменить, пока `open` | да | как при создании | 200 |
+| `GET /tasks/my` | Я заказчик | да | | 200 |
+| `GET /tasks/assigned` | Я исполнитель | да | | 200 |
+| `POST /tasks/{id}/photos` | Добавить фото | да | 📎 `image*` | 201 |
+| `DELETE /tasks/{id}/photos/{photo_id}` | Удалить фото | да | | 204 |
+| `GET /tasks/{id}/responses` | Отклики. Исполнитель видит только свой | да | `?verified_only=true` | 200 |
+| `POST /tasks/{id}/responses` | Откликнуться | да | `price*`, `comment` | 201 |
+| `DELETE /tasks/{id}/responses/{response_id}` | Забрать свой отклик | да | | 204 |
+| `POST /tasks/{id}/select` | Выбрать исполнителя | да | `response*` | 200 |
+| `POST /tasks/{id}/start` | Начать работу | да | | 200 |
+| `POST /tasks/{id}/complete` | Завершить | да | | 200 |
+| `POST /tasks/{id}/cancel` | Отменить | да | | 200 |
+| `POST /tasks/{id}/no-show` | Исполнитель не пришёл | да | | 200 |
+| `POST /tasks/{id}/reviews` | Оставить отзыв | да | `rating*` от 1 до 5, `text` | 201 |
+
+### Доставка
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `POST /deliveries` | Создать доставку | да | 📎 `description*`, `from_district*`, `from_address*`, `to_address*`, `cargo_photo*`, `declared_value*`, `recipient_name*`, `recipient_phone*`, `from_latitude`, `from_longitude`, `to_latitude`, `to_longitude`, `deadline`, `budget` | 201 |
+| `GET /deliveries/{id}` | Одна доставка, только участникам | да | | 200 |
+| `POST /deliveries/{id}/pickup` | Курьер забрал груз | да | 📎 `code*`, `photo*` | 200 |
+| `POST /deliveries/{id}/location` | Место курьера | да | `latitude*`, `longitude*`, `accuracy` | 204 |
+| `POST /deliveries/{id}/handover` | Курьер вручил груз | да | 📎 `code*`, `photo*` | 200 |
+| `GET /track/{token}` | Страница получателя | нет | | 200 |
+
+### Чат
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `GET /conversations` | Мои чаты, есть `unread_count` | да | | 200 |
+| `POST /conversations` | Открыть чат | да | `response` или `application` | 200 |
+| `GET /conversations/{id}/messages` | Сообщения | да | `?after=ID` | 200 |
+| `POST /conversations/{id}/messages` | Отправить | да | `text`, `photo` | 201 |
+| `POST /conversations/{id}/read` | Прочитано | да | | 204 |
+
+### Вакансии
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `GET /vacancies` | Активные вакансии | нет | фильтры из раздела 2 | 200 |
+| `POST /vacancies` | Создать | да | `template` или `title`, `district_id*`, `schedule*`, `salary`, `description`, `requirements` | 201 |
+| `GET /vacancies/{id}` | Одна вакансия | нет | | 200 |
+| `PATCH /vacancies/{id}` | Изменить | да | как при создании | 200 |
+| `GET /vacancies/my` | Мои вакансии | да | | 200 |
+| `POST /vacancies/{id}/close` | Закрыть | да | | 200 |
+| `POST /vacancies/{id}/extend` | Продлить на 30 дней | да | | 200 |
+| `POST /vacancies/{id}/apply` | Откликнуться | да | `cover_text` | 201 |
+| `GET /vacancies/{id}/applications` | Кандидаты на мою вакансию | да | | 200 |
+| `PATCH /vacancies/{id}/applications/{application_id}` | Пригласить или отказать | да | `status*` | 200 |
+| `GET /vacancies/applications/my` | Мои отклики | да | | 200 |
+
+### Уведомления
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `GET /notifications` | Список | да | | 200 |
+| `POST /notifications/read` | Отметить прочитанными | да | `ids` | 204 |
+| `GET /notifications/settings` | Настройки push | да | | 200 |
+| `PATCH /notifications/settings` | Изменить | да | `disabled_kinds`, `quiet_hours_start`, `quiet_hours_end` | 200 |
+| `GET /push/public-key` | Ключ для push | нет | | 200 |
+| `POST /push/subscribe` | Подписать браузер | да | `endpoint*`, `keys*` (`p256dh`, `auth`) | 201 |
+| `POST /push/unsubscribe` | Отписать | да | `endpoint*` | 204 |
+
+### Помощь и ИИ
+
+| Запрос | Что делает | Вход | Поля | Ответ |
+| --- | --- | --- | --- | --- |
+| `POST /ai/classify` | ИИ предлагает категорию | да | `text*` | 200 |
+| `POST /problem-reports` | Сообщить о проблеме | нет | 📎 `text*`, `screenshot`, `page` | 201 |
+| `GET /complaints` | Мои жалобы | да | | 200 |
+| `POST /complaints` | Пожаловаться | да | `reason*`, `text` и одно из: `target_user`, `task`, `vacancy` | 201 |
+
+### Значения полей
+
+| Поле | Значения |
+| --- | --- |
+| `type` заказа | `urgent` срочный, `one_off` обычный, `delivery` доставка |
+| `timing` | `urgent`, `today`, `scheduled` |
+| `status` заказа | `open` → `assigned` → `in_progress` → `completed` → `closed`, или `cancelled` |
+| `status` отклика | `pending`, `accepted`, `rejected`, `no_show` |
+| `status` в `/track` | `searching_courier`, `courier_assigned`, `in_transit` |
+| `schedule` | `full_day`, `shift`, `part_time` |
+| `status` вакансии | `active`, `closed` |
+| `status` кандидата | `new`, `invited`, `rejected` |
+| `status` паспорта | `pending`, `approved`, `rejected` (причина в `reject_reason`) |
+| `trust_level` | `newbie` новичок, `profile_filled` профиль заполнен, `verified` проверен, `reliable` надёжный, `caution` осторожно |
+| `reason` жалобы | `fraud`, `no_show`, `bad_work`, `rude`, `fake`, `prohibited`, `other` |
+| `language` | `tg`, `ru` |
+
+### Чего пока нет
+
+Оплата по QR, баланс, распознавание голоса, WebSocket. Экраны для них пока не делайте.
+
+---
+
+# E. Нужно от вас
 
 1. **Адрес, где открывается сайт.** Его получатель доставки видит в SMS со ссылкой на отслеживание, сейчас она ведёт на `localhost:3000`. Этот же адрес нужно разрешить на сервере (CORS), иначе браузер не пропустит запросы.
 2. **Запросы идут из браузера или через сервер Next.js?** От этого зависит лимит для гостей.
