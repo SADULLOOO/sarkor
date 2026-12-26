@@ -52,11 +52,15 @@ def generate_otp() -> str:
     return f"{secrets.randbelow(10**OTP_LENGTH):0{OTP_LENGTH}d}"
 
 
-def request_otp(phone: str, language: str = "ru") -> str | None:
+def check_request_limit(phone: str) -> None:
     requests_key = _requests_key(phone)
     cache.add(requests_key, 0, OTP_REQUEST_WINDOW)
     if cache.incr(requests_key) > OTP_REQUEST_LIMIT:
         raise OtpRateLimitError(retry_after=cache.ttl(requests_key) or OTP_REQUEST_WINDOW)
+
+
+def request_otp(phone: str, language: str = "ru") -> str | None:
+    check_request_limit(phone)
 
     code = generate_otp()
     cache.set(_code_key(phone), code, OTP_TTL)

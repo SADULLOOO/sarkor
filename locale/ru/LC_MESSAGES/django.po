@@ -315,3 +315,108 @@ msgstr "Ваша личность уже подтверждена."
 
 msgid "Your identity is verified"
 msgstr "Ваша личность подтверждена"
+
+msgid "Sarkor: code to change your phone number: %(code)s. Don't share it with anyone."
+msgstr "Саркор: код для смены номера: %(code)s. Никому его не сообщайте."
+
+msgid "This is already your phone number."
+msgstr "Это уже ваш номер."
+
+msgid "This phone number is already used."
+msgstr "Этот номер уже занят."
+
+msgid "The codes have been sent to both numbers."
+msgstr "Коды отправлены на оба номера."
+
+msgid "statistics"
+msgstr "статистика"
+
+msgid "problem report"
+msgstr "сообщение о проблеме"
+
+msgid "problem reports"
+msgstr "сообщения о проблемах"
+
+msgid "Screenshot"
+msgstr "Скриншот"
+
+msgid "days"
+msgstr "дней"
+
+msgid "New users"
+msgstr "Новые пользователи"
+
+msgid "New executors"
+msgstr "Новые исполнители"
+
+msgid "Tasks"
+msgstr "Заказы"
+
+msgid "Completed tasks"
+msgstr "Выполненные заказы"
+
+msgid "Cancelled tasks"
+msgstr "Отменённые заказы"
+
+msgid "Tasks without responses"
+msgstr "Заказы без откликов"
+
+msgid "Usual time to the first response, minutes"
+msgstr "Обычное время до первого отклика, минут"
+
+msgid "The same for urgent tasks"
+msgstr "То же для срочных заказов"
+
+msgid "Deliveries"
+msgstr "Доставки"
+
+msgid "Vacancies"
+msgstr "Вакансии"
+
+msgid "Tasks by category"
+msgstr "Заказы по категориям"
+
+msgid "Tasks by district"
+msgstr "Заказы по районам"
+
+msgid "No tasks in this period"
+msgstr "За этот период заказов нет"
+
+msgid "This vacancy was removed by a moderator."
+msgstr "Эту вакансию удалил модератор."
+
+msgid "A moderator removed your post"
+msgstr "Модератор удалил ваше объявление"
+
+msgid "It breaks the rules of the site: %(title)s"
+msgstr "Оно нарушает правила сайта: %(title)s"
+
+msgid "Moderator decision"
+msgstr "Решение модератора"
+
+msgid "Remove the task or vacancy from the site"
+msgstr "Убрать заказ или вакансию с сайта"
+
+msgid "Removed: %(count)s"
+msgstr "Убрано: %(count)s"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Wrong coordinates."
+msgstr "Неверные координаты."
+
+msgid "The courier is not on the map"
+msgstr "Курьер пропал с карты"
+
+msgid "There is no signal from the courier's phone. You can call the courier."
+msgstr "Нет сигнала с телефона курьера. Вы можете ему позвонить."
+
+msgid "The courier has stopped"
+msgstr "Курьер остановился"
+
+msgid "The courier has been in one place for 15 minutes. You can call the courier."
+msgstr "Курьер 15 минут стоит на одном месте. Вы можете ему позвонить."
+
+msgid "Last place of the courier"
+msgstr "Последнее место курьера"

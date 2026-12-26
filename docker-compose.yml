@@ -65,6 +65,24 @@ services:
       - web
     restart: unless-stopped
 
+  backup:
+    image: postgres:16
+    # Once a day. After an error try again in 10 minutes.
+    command: sh -c "while true; do sh /scripts/backup.sh && sleep 86400 || sleep 600; done"
+    environment:
+      PGHOST: db
+      PGDATABASE: ${DB_NAME}
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Dushanbe
+    volumes:
+      - ./backups:/backups
+      - ./deploy:/scripts:ro
+    depends_on:
+      web:
+        condition: service_started
+    restart: unless-stopped
+
   nginx:
     image: nginx:1.27
     ports:

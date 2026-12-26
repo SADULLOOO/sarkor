@@ -54,6 +54,8 @@ class Task(models.Model):
     started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
+    # Empty: AI hasn't checked this text for prohibited content yet.
+    text_checked_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -63,7 +65,18 @@ class Task(models.Model):
         return f"#{self.pk} {self.description[:40]}"
 
     def is_participant(self, user):
+        if not user.is_authenticated:
+            return False
         return user.id in (self.customer_id, self.executor_id)
+
+
+class TaskStatistics(Task):
+    """Gives the statistics page a place in the admin menu."""
+
+    class Meta:
+        proxy = True
+        verbose_name = _("statistics")
+        verbose_name_plural = _("statistics")
 
 
 class TaskPhoto(models.Model):

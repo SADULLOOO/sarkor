@@ -50,6 +50,8 @@ class Delivery(models.Model):
     wrong_code_attempts = models.PositiveSmallIntegerField(default=0)
     flagged_at = models.DateTimeField(null=True, blank=True)
     deadline_alert_sent_at = models.DateTimeField(null=True, blank=True)
+    signal_alert_at = models.DateTimeField(null=True, blank=True)
+    stop_alert_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = _("delivery")
@@ -57,3 +59,15 @@ class Delivery(models.Model):
 
     def __str__(self):
         return f"Delivery for task #{self.task_id}"
+
+
+class LocationPoint(models.Model):
+    delivery = models.ForeignKey(Delivery, on_delete=models.CASCADE, related_name="locations")
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    accuracy = models.PositiveIntegerField(_("accuracy, meters"), null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["delivery", "-created_at"])]

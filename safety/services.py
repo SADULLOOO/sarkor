@@ -22,6 +22,8 @@ SIGNAL_SCORES = {
     RiskSignal.Kind.SHARED_DEVICE: 20,
     RiskSignal.Kind.WRONG_CODES: 30,
     RiskSignal.Kind.LATE_DELIVERY: 10,
+    # AI can be wrong, so this alone must not make anyone suspicious.
+    RiskSignal.Kind.PROHIBITED_TEXT: 10,
 }
 
 STOP_WORDS = [
@@ -35,9 +37,9 @@ STOP_WORDS = [
 ]
 
 
-def add_signal(user, kind, task=None, **details):
+def add_signal(user, kind, task=None, vacancy=None, **details):
     signal = RiskSignal.objects.create(
-        user=user, task=task, kind=kind, score=SIGNAL_SCORES[kind], details=details
+        user=user, task=task, vacancy=vacancy, kind=kind, score=SIGNAL_SCORES[kind], details=details
     )
     if risk_score(user) >= RISK_THRESHOLD:
         mark_caution(user, reason="risk_score")

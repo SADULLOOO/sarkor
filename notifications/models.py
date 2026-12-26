@@ -12,6 +12,7 @@ class Notification(models.Model):
         DELIVERY_STATUS = "delivery_status", _("Delivery status")
         VERIFICATION = "verification", _("Passport check")
         VACANCY = "vacancy", _("Vacancy")
+        MODERATION = "moderation", _("Moderator decision")
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     kind = models.CharField(max_length=30, choices=Kind.choices)

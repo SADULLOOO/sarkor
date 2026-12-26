@@ -5,6 +5,8 @@ from pathlib import Path
 from celery.schedules import crontab
 from dotenv import load_dotenv
 
+from .sentry import setup_sentry
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
@@ -151,6 +153,10 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "tracking": "30/min",
+        "problem_report": "10/hour",
+        "ai": "60/hour",
+        "location": "30/min",
+        "guest_browse": os.getenv("GUEST_BROWSE_RATE", "300/min"),
     },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
@@ -183,6 +189,14 @@ VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
 VAPID_ADMIN_EMAIL = os.getenv("VAPID_ADMIN_EMAIL", "admin@example.com")
 
+# Empty key: people choose the category themselves.
+AI_API_KEY = os.getenv("AI_API_KEY", "")
+AI_DAILY_LIMIT = int(os.getenv("AI_DAILY_LIMIT", "1000"))
+
+SENTRY_DSN = os.getenv("SENTRY_DSN", "")
+if SENTRY_DSN:
+    setup_sentry(SENTRY_DSN, environment=os.getenv("SENTRY_ENVIRONMENT", "production"))
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -199,6 +213,18 @@ CELERY_TASK_ALWAYS_EAGER = os.getenv("CELERY_TASK_ALWAYS_EAGER", "False") == "Tr
 CELERY_BEAT_SCHEDULE = {
     "check-delivery-deadlines": {
         "task": "deliveries.tasks.check_delivery_deadlines",
+        "schedule": crontab(minute="*/5"),
+    },
+    "check-couriers": {
+        "task": "deliveries.tasks.check_couriers",
+        "schedule": crontab(),
+    },
+    "delete-old-locations": {
+        "task": "deliveries.tasks.delete_old_locations",
+        "schedule": crontab(hour=3, minute=30),
+    },
+    "check-texts": {
+        "task": "safety.tasks.check_texts",
         "schedule": crontab(minute="*/5"),
     },
     "close-stale-tasks": {

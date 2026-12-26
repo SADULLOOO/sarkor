@@ -47,6 +47,22 @@ def delivery_status(delivery):
     notify(customer, Notification.Kind.DELIVERY_STATUS, title, "", {"delivery_id": delivery.id})
 
 
+def courier_signal_lost(delivery):
+    customer = delivery.task.customer
+    with translation.override(customer.language):
+        title = _("The courier is not on the map")
+        body = _("There is no signal from the courier's phone. You can call the courier.")
+    notify(customer, Notification.Kind.DELIVERY_STATUS, title, body, {"delivery_id": delivery.id})
+
+
+def courier_stopped(delivery):
+    customer = delivery.task.customer
+    with translation.override(customer.language):
+        title = _("The courier has stopped")
+        body = _("The courier has been in one place for 15 minutes. You can call the courier.")
+    notify(customer, Notification.Kind.DELIVERY_STATUS, title, body, {"delivery_id": delivery.id})
+
+
 def verification_decided(verification):
     user = verification.user
     with translation.override(user.language):
@@ -82,3 +98,10 @@ def vacancy_application_status(application):
         else:
             title = _("The employer declined: %(title)s") % {"title": application.vacancy.title}
     notify(applicant, Notification.Kind.VACANCY, title, "", {"vacancy_id": application.vacancy_id})
+
+
+def content_removed(user, content_title):
+    with translation.override(user.language):
+        title = _("A moderator removed your post")
+        body = _("It breaks the rules of the site: %(title)s") % {"title": content_title}
+    notify(user, Notification.Kind.MODERATION, title, body)

@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema, extend_schema_view
@@ -9,15 +9,20 @@ from rest_framework.response import Response
 
 from core.exceptions import WrongStatus
 from core.pagination import NewestFirstPagination
+from core.throttling import GuestBrowseThrottle
+from users.permissions import IsNotBlocked
 
 from . import services
 from .models import Vacancy, VacancyApplication, VacancyTemplate
 from .serializers import (
     ApplicationSerializer,
     ApplicationStatusSerializer,
+    VacancyFilterSerializer,
     VacancySerializer,
     VacancyTemplateSerializer,
 )
+
+GUEST_ACTIONS = ("list", "retrieve")
 
 
 class VacancyTemplateListView(generics.ListAPIView):
@@ -28,12 +33,15 @@ class VacancyTemplateListView(generics.ListAPIView):
 
 @extend_schema_view(
     list=extend_schema(
+        description="Active vacancies. Works without login.",
         parameters=[
+            OpenApiParameter("search", OpenApiTypes.STR, description="2-100 characters, ru or tg"),
             OpenApiParameter("district", OpenApiTypes.INT),
             OpenApiParameter("schedule", OpenApiTypes.STR, enum=Vacancy.Schedule.values),
             OpenApiParameter("template", OpenApiTypes.INT),
-        ]
+        ],
     ),
+    retrieve=extend_schema(description="Works without login."),
     close=extend_schema(request=None),
     extend=extend_schema(request=None),
     apply=extend_schema(request=ApplicationSerializer, responses={201: ApplicationSerializer}),
@@ -51,6 +59,16 @@ class VacancyViewSet(
     serializer_class = VacancySerializer
     pagination_class = NewestFirstPagination
     http_method_names = ["get", "post", "patch"]
+
+    def get_permissions(self):
+        if self.action in GUEST_ACTIONS:
+            return [AllowAny(), IsNotBlocked()]
+        return super().get_permissions()
+
+    def get_throttles(self):
+        if self.action in GUEST_ACTIONS:
+            return [GuestBrowseThrottle()]
+        return super().get_throttles()
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
@@ -70,13 +88,30 @@ class VacancyViewSet(
         return queryset
 
     def _apply_filters(self, queryset):
-        params = self.request.query_params
-        if params.get("district"):
-            queryset = queryset.filter(district_id=params["district"])
-        if params.get("schedule"):
-            queryset = queryset.filter(schedule=params["schedule"])
-        if params.get("template"):
-            queryset = queryset.filter(template_id=params["template"])
+        # Empty values (?category=) mean "no filter".
+        raw = {}
+        for key, value in self.request.query_params.items():
+            if value:
+                raw[key] = value
+        serializer = VacancyFilterSerializer(data=raw)
+        serializer.is_valid(raise_exception=True)
+        filters = serializer.validated_data
+
+        if "district" in filters:
+            queryset = queryset.filter(district_id=filters["district"])
+        if "schedule" in filters:
+            queryset = queryset.filter(schedule=filters["schedule"])
+        if "template" in filters:
+            queryset = queryset.filter(template_id=filters["template"])
+        if "search" in filters:
+            text = filters["search"]
+            queryset = queryset.filter(
+                Q(title__icontains=text)
+                | Q(description__icontains=text)
+                | Q(requirements__icontains=text)
+                | Q(template__name_ru__icontains=text)
+                | Q(template__name_tg__icontains=text)
+            )
         return queryset
 
     def perform_create(self, serializer):
@@ -85,7 +120,7 @@ class VacancyViewSet(
     def perform_update(self, serializer):
         if serializer.instance.status != Vacancy.Status.ACTIVE:
             raise WrongStatus
-        serializer.save()
+        serializer.save(text_checked_at=None)
 
     @action(detail=False)
     def my(self, request):

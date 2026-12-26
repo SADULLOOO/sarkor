@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 from django.utils.translation import gettext_lazy as _
 
-from . import services
+from . import services, text_check
 from .models import BlacklistEntry, Complaint, RiskSignal
 
 
@@ -33,15 +33,27 @@ class ComplaintAdmin(admin.ModelAdmin):
 
 @admin.register(RiskSignal)
 class RiskSignalAdmin(admin.ModelAdmin):
-    list_display = ("user", "kind", "score", "task", "is_reviewed", "created_at")
+    list_display = ("user", "kind", "score", "text", "task", "vacancy", "is_reviewed", "created_at")
     list_filter = ("is_reviewed", "kind")
     search_fields = ("user__phone",)
-    raw_id_fields = ("user", "task")
-    actions = ["mark_reviewed"]
+    raw_id_fields = ("user", "task", "vacancy")
+    actions = ["mark_reviewed", "remove_content"]
+
+    @admin.display(description=_("Text"))
+    def text(self, obj):
+        return obj.details.get("text", "")[:100]
 
     @admin.action(description=_("Mark as reviewed"))
     def mark_reviewed(self, request, queryset):
         queryset.update(is_reviewed=True)
+
+    @admin.action(description=_("Remove the task or vacancy from the site"), permissions=["change"])
+    def remove_content(self, request, queryset):
+        count = 0
+        for signal in queryset.select_related("user", "task", "vacancy"):
+            if text_check.remove_content(signal, request.user):
+                count += 1
+        self.message_user(request, _("Removed: %(count)s") % {"count": count}, messages.SUCCESS)
 
 
 @admin.register(BlacklistEntry)
