@@ -339,3 +339,18 @@ msgstr "Он қоидаҳои сомонаро вайрон мекунад: %(ti
 
 msgid "Moderator decision"
 msgstr "Қарори модератор"
+
+msgid "Wrong coordinates."
+msgstr "Координатаҳо нодурустанд."
+
+msgid "The courier is not on the map"
+msgstr "Курйер дар харита нест"
+
+msgid "There is no signal from the courier's phone. You can call the courier."
+msgstr "Аз телефони курйер сигнал нест. Шумо метавонед ба ӯ занг занед."
+
+msgid "The courier has stopped"
+msgstr "Курйер истод"
+
+msgid "The courier has been in one place for 15 minutes. You can call the courier."
+msgstr "Курйер 15 дақиқа дар як ҷо истодааст. Шумо метавонед ба ӯ занг занед."
