@@ -151,6 +151,7 @@ REST_FRAMEWORK = {
         "tracking": "30/min",
         "problem_report": "10/hour",
         "ai": "60/hour",
+        "location": "30/min",
         "guest_browse": os.getenv("GUEST_BROWSE_RATE", "300/min"),
     },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -209,6 +210,14 @@ CELERY_BEAT_SCHEDULE = {
     "check-delivery-deadlines": {
         "task": "deliveries.tasks.check_delivery_deadlines",
         "schedule": crontab(minute="*/5"),
+    },
+    "check-couriers": {
+        "task": "deliveries.tasks.check_couriers",
+        "schedule": crontab(),
+    },
+    "delete-old-locations": {
+        "task": "deliveries.tasks.delete_old_locations",
+        "schedule": crontab(hour=3, minute=30),
     },
     "check-texts": {
         "task": "safety.tasks.check_texts",

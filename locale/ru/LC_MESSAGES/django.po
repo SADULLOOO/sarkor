@@ -402,3 +402,21 @@ msgstr "Убрано: %(count)s"
 
 msgid "Text"
 msgstr "Текст"
+
+msgid "Wrong coordinates."
+msgstr "Неверные координаты."
+
+msgid "The courier is not on the map"
+msgstr "Курьер пропал с карты"
+
+msgid "There is no signal from the courier's phone. You can call the courier."
+msgstr "Нет сигнала с телефона курьера. Вы можете ему позвонить."
+
+msgid "The courier has stopped"
+msgstr "Курьер остановился"
+
+msgid "The courier has been in one place for 15 minutes. You can call the courier."
+msgstr "Курьер 15 минут стоит на одном месте. Вы можете ему позвонить."
+
+msgid "Last place of the courier"
+msgstr "Последнее место курьера"

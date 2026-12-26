@@ -9,12 +9,13 @@ from rest_framework.views import APIView
 
 from tasks.models import Task
 
-from . import services
+from . import services, tracking
 from .models import Delivery
 from .serializers import (
     CodeWithPhotoSerializer,
     DeliveryCreateSerializer,
     DeliverySerializer,
+    LocationSerializer,
     TrackingSerializer,
 )
 
@@ -59,6 +60,22 @@ class HandoverView(APIView):
         serializer.is_valid(raise_exception=True)
         delivery = services.confirm_handover(pk, request.user, **serializer.validated_data)
         return Response(DeliverySerializer(delivery, context={"request": request}).data)
+
+
+class LocationView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "location"
+
+    @extend_schema(
+        request=LocationSerializer,
+        responses={204: None},
+        description="The courier sends this every 10 seconds between the pickup and the handover.",
+    )
+    def post(self, request, pk):
+        serializer = LocationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        tracking.save_location(pk, request.user, **serializer.validated_data)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class TrackView(APIView):

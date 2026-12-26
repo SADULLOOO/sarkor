@@ -1,3 +1,5 @@
+import math
+
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
@@ -9,6 +11,7 @@ from users.models import phone_validator
 
 from .models import Delivery
 from .services import tracking_url
+from .tracking import last_location, minutes_to_arrival
 
 
 class DeliveryCreateSerializer(serializers.Serializer):
@@ -76,6 +79,20 @@ class CodeWithPhotoSerializer(serializers.Serializer):
     photo = serializers.ImageField(validators=[validate_image_size])
 
 
+class LocationSerializer(serializers.Serializer):
+    latitude = serializers.FloatField(min_value=-90, max_value=90)
+    longitude = serializers.FloatField(min_value=-180, max_value=180)
+    accuracy = serializers.FloatField(min_value=0, max_value=100_000, required=False, allow_null=True)
+
+    def validate(self, attrs):
+        for value in attrs.values():
+            if value is not None and not math.isfinite(value):
+                raise serializers.ValidationError(_("Wrong coordinates."))
+        if attrs.get("accuracy") is not None:
+            attrs["accuracy"] = round(attrs["accuracy"])
+        return attrs
+
+
 class TrackingSerializer(serializers.Serializer):
     STATUS_NAMES = {
         Task.Status.OPEN: "searching_courier",
@@ -93,10 +110,24 @@ class TrackingSerializer(serializers.Serializer):
                 "phone": task.executor.phone,
             }
 
+        location = None
+        minutes = None
+        point = last_location(delivery)
+        if point:
+            location = {
+                "latitude": point.latitude,
+                "longitude": point.longitude,
+                "accuracy": point.accuracy,
+                "seconds_ago": int((timezone.now() - point.created_at).total_seconds()),
+            }
+            minutes = minutes_to_arrival(delivery, point)
+
         return {
             "status": self.STATUS_NAMES.get(task.status, task.status),
             "recipient_name": delivery.recipient_name,
             "deadline": delivery.deadline,
             "picked_up_at": delivery.picked_up_at,
             "courier": courier,
+            "location": location,
+            "minutes_to_arrival": minutes,
         }
