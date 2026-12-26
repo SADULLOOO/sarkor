@@ -59,9 +59,11 @@ class RiskSignal(models.Model):
         SHARED_DEVICE = "shared_device", _("Several accounts on one device")
         WRONG_CODES = "wrong_codes", _("Wrong delivery codes")
         LATE_DELIVERY = "late_delivery", _("Delivery deadline missed")
+        PROHIBITED_TEXT = "prohibited_text", _("Prohibited content")
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="risk_signals")
     task = models.ForeignKey("tasks.Task", on_delete=models.SET_NULL, null=True, blank=True)
+    vacancy = models.ForeignKey("vacancies.Vacancy", on_delete=models.SET_NULL, null=True, blank=True)
     kind = models.CharField(max_length=30, choices=Kind.choices)
     score = models.PositiveSmallIntegerField()
     details = models.JSONField(default=dict, blank=True)

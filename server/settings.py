@@ -210,6 +210,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "deliveries.tasks.check_delivery_deadlines",
         "schedule": crontab(minute="*/5"),
     },
+    "check-texts": {
+        "task": "safety.tasks.check_texts",
+        "schedule": crontab(minute="*/5"),
+    },
     "close-stale-tasks": {
         "task": "tasks.tasks.close_stale_tasks",
         "schedule": crontab(hour=3, minute=0),

@@ -82,3 +82,10 @@ def vacancy_application_status(application):
         else:
             title = _("The employer declined: %(title)s") % {"title": application.vacancy.title}
     notify(applicant, Notification.Kind.VACANCY, title, "", {"vacancy_id": application.vacancy_id})
+
+
+def content_removed(user, content_title):
+    with translation.override(user.language):
+        title = _("A moderator removed your post")
+        body = _("It breaks the rules of the site: %(title)s") % {"title": content_title}
+    notify(user, Notification.Kind.MODERATION, title, body)

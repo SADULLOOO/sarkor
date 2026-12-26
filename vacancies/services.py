@@ -18,6 +18,8 @@ def _check_owner(vacancy, user):
 
 def extend(vacancy, user):
     _check_owner(vacancy, user)
+    if vacancy.removed_at:
+        raise WrongStatus(_("This vacancy was removed by a moderator."))
     # Extending an expired vacancy counts from today, not from the old date.
     start = max(vacancy.expires_at, timezone.now())
     vacancy.expires_at = start + timedelta(days=PUBLISH_DAYS)

@@ -167,7 +167,7 @@ class TaskViewSet(
         task = self._get_own_open_task()
         serializer = self.get_serializer(task, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        serializer.save(text_checked_at=None)
         return Response(self._read(task))
 
     @action(detail=False)
