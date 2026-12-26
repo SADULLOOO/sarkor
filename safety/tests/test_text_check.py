@@ -4,7 +4,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 
 from catalog.models import District
-from conftest import client_for
+from conftest import client_for, login_staff
 from core.models import AuditLog
 from notifications.models import Notification
 from safety import text_check
@@ -125,7 +125,7 @@ def test_moderator_removes_a_task(ai, client, moderator, api_client):
     task = make_task(description="Sell drugs")
     text_check.check_new_texts()
     signal = RiskSignal.objects.get()
-    client.force_login(moderator)
+    login_staff(client, moderator)
     assert client.get("/admin/safety/risksignal/").status_code == 200
 
     run_action(client, signal)
@@ -143,7 +143,7 @@ def test_moderator_removes_a_task(ai, client, moderator, api_client):
 def test_removed_vacancy_cannot_be_opened_again(ai, client, moderator):
     vacancy = make_vacancy(title="drugs")
     text_check.check_new_texts()
-    client.force_login(moderator)
+    login_staff(client, moderator)
 
     run_action(client, RiskSignal.objects.get())
     response = client_for(vacancy.employer).post(f"/api/v1/vacancies/{vacancy.id}/extend")

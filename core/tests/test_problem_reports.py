@@ -2,7 +2,7 @@ import pytest
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from conftest import make_image
+from conftest import login_staff, make_image
 from core.models import ProblemReport
 from users.models import User
 
@@ -57,13 +57,14 @@ def test_only_staff_with_permission_sees_screenshot(client, report):
     staff = User.objects.create_user("+992901111111", is_staff=True)
     assert client.get(url).status_code == 302
 
-    client.force_login(staff)
+    login_staff(client, staff)
     assert client.get(url).status_code == 403
 
     staff.groups.add(Group.objects.get(name="Moderator"))
     assert client.get(url).status_code == 200
 
 
-def test_admin_pages_open(admin_client, report):
-    assert admin_client.get("/admin/core/problemreport/").status_code == 200
-    assert admin_client.get(f"/admin/core/problemreport/{report.pk}/change/").status_code == 200
+def test_admin_pages_open(client, admin_user, report):
+    login_staff(client, admin_user)
+    assert client.get("/admin/core/problemreport/").status_code == 200
+    assert client.get(f"/admin/core/problemreport/{report.pk}/change/").status_code == 200

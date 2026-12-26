@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.utils import timezone
 
 from catalog.models import Category, District
-from conftest import client_for, make_image
+from conftest import client_for, login_staff, make_image
 from deliveries import tracking
 from deliveries.models import Delivery, LocationPoint
 from notifications.models import Notification
@@ -190,7 +190,7 @@ def test_moderator_sees_the_delivery_without_codes(client, delivery):
     add_point(delivery, 0)
     moderator = make_user(is_staff=True)
     moderator.groups.add(Group.objects.get(name="Moderator"))
-    client.force_login(moderator)
+    login_staff(client, moderator)
 
     page = client.get(f"/admin/deliveries/delivery/{delivery.pk}/change/").content.decode()
 
